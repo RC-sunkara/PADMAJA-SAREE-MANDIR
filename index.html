@@ -86,6 +86,16 @@
         <button
           type="button"
           class="btn btn-outline btn-xs"
+          id="langToggleBtn"
+          aria-label="Switch greeting language between English, Telugu, and Hindi"
+          title="EN / తెలుగు / हिन्दी"
+        >
+          EN
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-outline btn-xs"
           id="currencyToggleBtn"
           aria-label="Switch currency between INR and USD"
         >
@@ -403,6 +413,15 @@
 
         <!-- Bento Editorial Product Grid (Dynamically rendered + synced with Seller Studio) -->
         <div class="product-grid" id="productGrid" aria-live="polite"></div>
+
+        <!-- Recently Viewed Strip (Helps senior patrons find sarees they just viewed) -->
+        <div class="recent-strip" id="recentSection" hidden>
+          <div class="recent-head">
+            <h3>Recently Viewed</h3>
+            <button type="button" class="text-link-sm" id="clearRecentBtn">Clear</button>
+          </div>
+          <div class="recent-row" id="recentRow"></div>
+        </div>
       </div>
     </section>
 
@@ -740,6 +759,9 @@
         <button type="button" class="studio-tab-btn" role="tab" id="tabDuesBtn" aria-selected="false" aria-controls="studioDuesTab" data-studio-tab="dues">
           Pending Dues
         </button>
+        <button type="button" class="studio-tab-btn" role="tab" id="tabWeaversBtn" aria-selected="false" aria-controls="studioWeaversTab" data-studio-tab="weavers">
+          Weavers
+        </button>
         <button type="button" class="studio-tab-btn" role="tab" id="tabInventoryBtn" aria-selected="false" aria-controls="studioInventoryTab" data-studio-tab="inventory">
           Inventory
         </button>
@@ -765,6 +787,7 @@
       <div class="studio-panel" id="studioOrdersTab" role="tabpanel" aria-labelledby="tabOrdersBtn" hidden></div>
       <div class="studio-panel" id="studioCustomersTab" role="tabpanel" aria-labelledby="tabCustomersBtn" hidden></div>
       <div class="studio-panel" id="studioDuesTab" role="tabpanel" aria-labelledby="tabDuesBtn" hidden></div>
+      <div class="studio-panel" id="studioWeaversTab" role="tabpanel" aria-labelledby="tabWeaversBtn" hidden></div>
       <div class="studio-panel" id="studioRequirementsTab" role="tabpanel" aria-labelledby="tabRequirementsBtn" hidden></div>
       <div class="studio-panel" id="studioAnalyticsTab" role="tabpanel" aria-labelledby="tabAnalyticsBtn" hidden></div>
       <div class="studio-panel" id="studioSettingsTab" role="tabpanel" aria-labelledby="tabSettingsBtn" hidden></div>
@@ -787,9 +810,12 @@
       <div class="studio-panel" id="studioFormTab" role="tabpanel" aria-labelledby="tabAddEditBtn" hidden>
         <div class="panel-topbar">
           <h2 id="formHeading">Add New Hand-Picked Saree</h2>
-          <button type="button" class="text-link-sm" id="cancelEditBtn" hidden>
-            Cancel Editing
-          </button>
+          <div class="biz-btn-row">
+            <button type="button" class="btn btn-outline btn-xs" id="quickFillSareeBtn">Quick Fill (Auto-SKU)</button>
+            <button type="button" class="text-link-sm" id="cancelEditBtn" hidden>
+              Cancel Editing
+            </button>
+          </div>
         </div>
 
         <form class="studio-form" id="sareeForm">
@@ -1213,7 +1239,10 @@
     <!-- PANEL B: FAMILY SHORTLIST (WISHLIST) -->
     <div class="drawer-panel" id="wishlistPanel" hidden>
       <div class="drawer-body" id="wishlistItemsContainer"></div>
-      <div class="drawer-footer">
+      <div class="drawer-footer" style="display:flex; flex-direction:column; gap:0.5rem;">
+        <button type="button" class="btn btn-outline full-width" id="compareShortlistBtn">
+          Compare Shortlist Side-by-Side
+        </button>
         <button type="button" class="btn btn-primary zari-shimmer full-width" id="shareShortlistWaBtn">
           Share My Shortlist on WhatsApp →
         </button>
@@ -1235,8 +1264,13 @@
         <h3 class="checkout-step-title">1. Delivery Details</h3>
         <input type="text" id="custName" placeholder="Full Name *" required />
         <input type="tel" id="custPhone" placeholder="WhatsApp / Mobile Number *" required />
-        <input type="email" id="custEmail" placeholder="Email Address (for invoice) *" required />
+        <input type="email" id="custEmail" placeholder="Email Address (optional — for invoice)" />
         <textarea id="custAddress" rows="2" placeholder="Full Delivery Address, City, PIN/ZIP &amp; Country *" required></textarea>
+        <input type="text" id="custGiftNote" placeholder="Gift / Bridal Blessing Card Note (optional)" />
+        <label class="checkbox-inline" style="font-size:0.82rem;">
+          <input type="checkbox" id="rememberAddressCheck" />
+          <span>Remember my delivery details on this device</span>
+        </label>
 
         <h3 class="checkout-step-title">2. Delivery &amp; Finishing Options</h3>
         <div class="delivery-grid" id="deliveryMethodGroup">
@@ -1261,6 +1295,15 @@
         <div class="addon-group" id="checkoutAddonsGroup">
           <label class="checkbox-inline"><input type="checkbox" name="checkoutAddon" value="fallPico" /><span>Fall &amp; Pico Finishing (+₹350)</span></label>
           <label class="checkbox-inline"><input type="checkbox" name="checkoutAddon" value="blouseStitch" /><span>Custom Blouse Stitching (+₹1,800)</span></label>
+          <div id="blouseMethodBox" class="blouse-method-box" hidden>
+            <label for="blouseMethodSelect" style="font-size:0.78rem; font-weight:700;">Blouse Measurement Preference:</label>
+            <select id="blouseMethodSelect">
+              <option value="Standard Size (34–42)">Standard Size (34–42 — confirm on WhatsApp)</option>
+              <option value="Send Sample Blouse">Send Old Sample Blouse</option>
+              <option value="Tailor Video Call">Tailor Video Call Measurement</option>
+              <option value="WhatsApp Measurements">Share Measurements on WhatsApp</option>
+            </select>
+          </div>
           <label class="checkbox-inline"><input type="checkbox" name="checkoutAddon" value="giftBox" /><span>Heirloom Bridal Gift Box (+₹450)</span></label>
         </div>
 
@@ -1321,6 +1364,16 @@
       <button type="button" class="btn btn-outline full-width" id="markAlertsReadBtn">Mark All as Read</button>
     </div>
   </aside>
+
+  <!-- Side-by-Side Family Compare Modal -->
+  <div class="modal-backdrop" id="compareBackdrop" hidden></div>
+  <div class="modal-dialog compare-dialog" id="compareModal" role="dialog" aria-modal="true" aria-labelledby="compareTitle" hidden>
+    <div class="biz-modal-head">
+      <h2 id="compareTitle">Compare Your Shortlist</h2>
+      <button type="button" class="icon-close" id="closeCompareBtn" aria-label="Close compare view">×</button>
+    </div>
+    <div id="compareBody"></div>
+  </div>
 
   <!-- Full-Screen Close-Up Silk Zoom Inspector -->
   <div class="modal-backdrop" id="zoomBackdrop" hidden></div>

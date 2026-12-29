@@ -163,19 +163,32 @@
     const overdue = dues.filter((x) => x.balance.overdueDays > 0);
     const lowStock = getSarees().filter((s) => Number(s.stock) <= 1 && s.status !== "Draft");
     const newReqs = store.db.requirements.filter((r) => r.status === "NEW" || r.status === "MATCHING");
+    const heldApprovals = store.getActiveApprovals ? store.getActiveApprovals() : [];
+    const weaverPayableTotal = store.getAllWeaverBalances ? store.getAllWeaverBalances().reduce((s, w) => s + w.balance.payable, 0) : 0;
+    const daysSinceBackup = store.getDaysSinceBackup ? store.getDaysSinceBackup() : 0;
 
     el.innerHTML = `
       <div class="panel-topbar">
         <div>
           <h2>Business Overview &amp; Today’s Alerts</h2>
-          <p class="muted-note">Quick snapshot of orders, UPI verifications, pending khata dues, and inventory (Demo Data).</p>
+          <p class="muted-note">Quick snapshot of orders, UPI verifications, pending khata dues, held approvals, and weavers (Demo Data).</p>
         </div>
         <div class="biz-btn-row">
-          <button type="button" class="btn btn-primary btn-sm zari-shimmer" data-ov-act="bill">+ New Offline Bill</button>
+          <button type="button" class="btn btn-primary btn-sm zari-shimmer" data-ov-act="bill">+ Multi-Item Bill</button>
+          <button type="button" class="btn btn-outline btn-sm" data-ov-act="hold">+ Hold / Approval</button>
           <button type="button" class="btn btn-outline btn-sm" data-ov-act="payment">+ Record Payment</button>
           <button type="button" class="btn btn-outline btn-sm" data-ov-act="backup">Export Backup</button>
         </div>
       </div>
+
+      ${
+        daysSinceBackup > 7
+          ? `<div class="verify-strip" style="margin-bottom:1rem;">
+              <span><strong>Backup Reminder:</strong> ${daysSinceBackup >= 900 ? "No JSON backup downloaded yet on this device." : `Last backup was ${daysSinceBackup} days ago.`} Download a 1-click backup to keep your ledger safe.</span>
+              <button type="button" class="btn btn-primary btn-xs" data-ov-act="backup">Download Backup Now</button>
+            </div>`
+          : ""
+      }
 
       <div class="kpi-grid">
         <div class="kpi-card">
@@ -184,9 +197,9 @@
           <small class="kpi-sub">${analytics.ordersCount} orders / bills</small>
         </div>
         <div class="kpi-card">
-          <span class="kpi-label">30-Day Collected</span>
-          <strong class="kpi-value">${fmtInr(analytics.collectedInr)}</strong>
-          <small class="kpi-sub">Est. profit ${fmtInr(analytics.estProfitInr)}</small>
+          <span class="kpi-label">Weavers Payable</span>
+          <strong class="kpi-value">${fmtInr(weaverPayableTotal)}</strong>
+          <small class="kpi-sub">Credit owed to clusters</small>
         </div>
         <div class="kpi-card kpi-highlight">
           <span class="kpi-label">Total Pending Dues</span>
@@ -194,11 +207,29 @@
           <small class="kpi-sub">${dues.length} patron${dues.length === 1 ? "" : "s"} (${overdue.length} overdue)</small>
         </div>
         <div class="kpi-card">
-          <span class="kpi-label">UPI Awaiting Verify</span>
-          <strong class="kpi-value">${pendingVerify.length}</strong>
-          <small class="kpi-sub">${newReqs.length} open custom requests</small>
+          <span class="kpi-label">On Approval / Held</span>
+          <strong class="kpi-value">${heldApprovals.length}</strong>
+          <small class="kpi-sub">${pendingVerify.length} UPI verify • ${newReqs.length} requests</small>
         </div>
       </div>
+
+      ${
+        heldApprovals.length
+          ? `<div class="biz-card" style="margin-bottom:1rem;">
+              <div class="biz-card-head">
+                <h3>Currently On Approval / Held (Prevent Double-Selling)</h3>
+                <button type="button" class="btn btn-outline btn-xs" data-ov-act="hold">+ Add Hold</button>
+              </div>
+              <ul class="action-queue">
+                ${heldApprovals
+                  .map(
+                    (a) => `<li><div><strong>${esc(a.sku)} — ${esc(a.sareeName)}</strong><br/><small>Held by ${esc(a.customerName)} (${esc(a.customerPhone)}) • Return by ${esc(a.returnDueDate)}</small></div><button type="button" class="btn btn-outline btn-xs" data-app-return="${esc(a.id)}">Mark Returned</button></li>`
+                  )
+                  .join("")}
+              </ul>
+            </div>`
+          : ""
+      }
 
       <div class="biz-two-col">
         <div class="biz-card">
@@ -452,6 +483,7 @@
           <button type="button" class="btn btn-outline btn-xs" id="ledgerOpeningBtn">+ Opening Balance</button>
           <button type="button" class="btn btn-outline btn-xs" id="ledgerBillBtn">+ New Bill</button>
           <button type="button" class="btn btn-primary btn-xs zari-shimmer" id="ledgerPayBtn">+ Record Payment</button>
+          <button type="button" class="btn btn-outline btn-xs" id="ledgerReturnBtn">+ Return Credit</button>
           <button type="button" class="btn btn-outline btn-xs" id="ledgerPrintBtn">Print Statement</button>
           <button type="button" class="btn btn-outline btn-xs" id="ledgerWaBtn">WhatsApp Summary</button>
         </div>
@@ -937,9 +969,21 @@
     const store = global.PSMStore;
     const sarees = getSarees().filter((s) => Number(s.stock) > 0 && s.status !== "Draft");
     const customers = store.db.customers;
+    const sareeOptions = `<option value="">Custom / Manual item</option>${sarees
+      .map((s) => `<option value="${esc(s.id)}" data-rate="${s.priceInr}">${esc(s.name)} • ${fmtInr(s.priceInr)} (Stock: ${s.stock})</option>`)
+      .join("")}`;
+
+    const makeLineHtml = (idx, initialCustom = "", initialRate = "") => `
+      <div class="bill-line-row" data-bill-line="${idx}">
+        <select class="bl-saree" aria-label="Select saree">${sareeOptions}</select>
+        <input type="text" class="bl-name" placeholder="Item description" value="${esc(initialCustom)}" />
+        <input type="number" class="bl-qty" min="1" value="1" aria-label="Qty" />
+        <input type="number" class="bl-rate" min="1" placeholder="Rate ₹" value="${initialRate}" aria-label="Rate" />
+        <button type="button" class="btn btn-outline btn-xs bl-remove" aria-label="Remove line">×</button>
+      </div>`;
 
     openBizModal(
-      "Create Offline / Studio Bill",
+      "Multi-Item Wedding / Studio Bill",
       `<form id="createBillForm" class="auth-form">
         <select id="cbCustomer">
           <option value="">-- Select Existing Patron --</option>
@@ -949,14 +993,8 @@
           <input id="cbNewName" type="text" placeholder="Or new patron name" value="${esc(prefill.name || "")}" />
           <input id="cbNewPhone" type="tel" placeholder="Phone number" value="${esc(prefill.phone || "")}" />
         </div>
-        <select id="cbSaree">
-          <option value="">-- Pick In-Stock Saree (or enter custom below) --</option>
-          ${sarees.map((s) => `<option value="${esc(s.id)}">${esc(s.name)} • ${fmtInr(s.priceInr)} (Stock: ${s.stock})</option>`).join("")}
-        </select>
-        <div class="biz-two-col" style="gap:0.5rem;">
-          <input id="cbCustomItem" type="text" placeholder="Custom item description" value="${esc(prefill.customItem || "")}" />
-          <input id="cbRate" type="number" min="1" placeholder="Rate (₹)" value="${prefill.rateInr || ""}" />
-        </div>
+        <div id="billLinesContainer" class="bill-lines-container">${makeLineHtml(0, prefill.customItem || "", prefill.rateInr || "")}</div>
+        <button type="button" class="btn btn-outline btn-xs" id="addBillLineBtn">+ Add Another Saree / Item</button>
         <div class="biz-two-col" style="gap:0.5rem;">
           <select id="cbChannel"><option value="OFFLINE_WALKIN">Walk-in / Studio</option><option value="WHATSAPP">WhatsApp</option><option value="ONLINE">Online</option></select>
           <select id="cbDelivery">
@@ -965,22 +1003,63 @@
         </div>
         <div class="biz-two-col" style="gap:0.5rem;">
           <input id="cbDiscount" type="number" min="0" value="0" placeholder="Discount (₹)" />
-          <input id="cbPaid" type="number" min="0" value="0" placeholder="Paid Now (₹)" />
+          <input id="cbDue" type="date" value="${store.isoDaysOffset(7)}" aria-label="Due date" />
         </div>
         <div class="biz-two-col" style="gap:0.5rem;">
-          <select id="cbMode"><option value="UPI">UPI</option><option value="Cash">Cash</option><option value="Bank">Bank Transfer</option><option value="Card">Card</option><option value="Credit">Full Credit (Pay Later)</option></select>
-          <input id="cbDue" type="date" value="${store.isoDaysOffset(7)}" />
+          <input id="cbPaidUpi" type="number" min="0" value="0" placeholder="Paid by UPI (₹)" />
+          <input id="cbPaidCash" type="number" min="0" value="0" placeholder="Paid by Cash (₹)" />
         </div>
-        <input id="cbNotes" type="text" placeholder="Bill notes (optional)" value="${esc(prefill.notes || "")}" />
+        <div id="cbLiveTotal" class="verify-strip"><span>Live Bill Total:</span><strong>₹0</strong></div>
+        <input id="cbNotes" type="text" placeholder="Bill notes / token advance memo" value="${esc(prefill.notes || "")}" />
         <button type="submit" class="btn btn-primary zari-shimmer full-width">Save Bill &amp; Update Khata</button>
       </form>`,
       (root) => {
-        const sareeSel = root.querySelector("#cbSaree");
-        const rateInput = root.querySelector("#cbRate");
-        sareeSel.addEventListener("change", () => {
-          const s = getSarees().find((item) => item.id === sareeSel.value);
-          if (s) rateInput.value = s.priceInr;
+        const container = root.querySelector("#billLinesContainer");
+        let lineCounter = 1;
+
+        function recalcTotal() {
+          let sub = 0;
+          container.querySelectorAll(".bill-line-row").forEach((row) => {
+            const qty = Math.max(1, Number(row.querySelector(".bl-qty").value) || 1);
+            const rate = Math.max(0, Number(row.querySelector(".bl-rate").value) || 0);
+            sub += qty * rate;
+          });
+          const disc = Math.max(0, Number(root.querySelector("#cbDiscount").value) || 0);
+          const totals = store.computeOrderTotals({ subtotalInr: sub, deliveryMethod: root.querySelector("#cbDelivery").value, discountInr: disc });
+          const paid = (Number(root.querySelector("#cbPaidUpi").value) || 0) + (Number(root.querySelector("#cbPaidCash").value) || 0);
+          root.querySelector("#cbLiveTotal").innerHTML = `<span>Total: <strong>${fmtInr(totals.totalInr)}</strong>${totals.gstAmountInr ? ` (incl. GST)` : ""}</span><span>Balance Due: <strong>${fmtInr(Math.max(0, totals.totalInr - paid))}</strong></span>`;
+        }
+
+        function bindLine(row) {
+          row.querySelector(".bl-saree").addEventListener("change", (ev) => {
+            const s = getSarees().find((item) => item.id === ev.target.value);
+            if (s) {
+              row.querySelector(".bl-name").value = s.name;
+              row.querySelector(".bl-rate").value = s.priceInr;
+            }
+            recalcTotal();
+          });
+          row.querySelector(".bl-remove").addEventListener("click", () => {
+            if (container.querySelectorAll(".bill-line-row").length > 1) row.remove();
+            recalcTotal();
+          });
+          row.querySelectorAll("input").forEach((inp) => inp.addEventListener("input", recalcTotal));
+        }
+
+        container.querySelectorAll(".bill-line-row").forEach(bindLine);
+        root.querySelector("#addBillLineBtn").addEventListener("click", () => {
+          const wrap = document.createElement("div");
+          wrap.innerHTML = makeLineHtml(lineCounter++);
+          const row = wrap.firstElementChild;
+          container.appendChild(row);
+          bindLine(row);
         });
+        ["#cbDiscount", "#cbDelivery", "#cbPaidUpi", "#cbPaidCash"].forEach((sel) => {
+          root.querySelector(sel).addEventListener("input", recalcTotal);
+          root.querySelector(sel).addEventListener("change", recalcTotal);
+        });
+        recalcTotal();
+
         root.querySelector("#createBillForm").addEventListener("submit", (e) => {
           e.preventDefault();
           const custId = root.querySelector("#cbCustomer").value;
@@ -988,14 +1067,22 @@
           const newPhone = root.querySelector("#cbNewPhone").value.trim();
           if (!custId && (!newName || !newPhone)) return toast("Select a patron or enter name + phone.");
 
-          const selectedSaree = getSarees().find((s) => s.id === sareeSel.value);
-          const customName = root.querySelector("#cbCustomItem").value.trim();
-          const rate = Number(rateInput.value) || (selectedSaree ? selectedSaree.priceInr : 0);
-          if ((!selectedSaree && !customName) || rate <= 0) return toast("Select a saree or enter custom item + rate.");
+          const items = [];
+          container.querySelectorAll(".bill-line-row").forEach((row) => {
+            const sId = row.querySelector(".bl-saree").value;
+            const sObj = getSarees().find((x) => x.id === sId);
+            const name = row.querySelector(".bl-name").value.trim() || (sObj ? sObj.name : "");
+            const qty = Math.max(1, Number(row.querySelector(".bl-qty").value) || 1);
+            const rate = Math.max(0, Number(row.querySelector(".bl-rate").value) || 0);
+            if (name && rate > 0) {
+              items.push({ sareeId: sObj ? sObj.id : "", sku: sObj ? sObj.sku : "CUSTOM", name, weave: sObj ? sObj.weave : "Custom", qty, rateInr: rate });
+            }
+          });
+          if (!items.length) return toast("Add at least one item with a valid rate.");
 
-          const items = selectedSaree
-            ? [{ sareeId: selectedSaree.id, sku: selectedSaree.sku, name: selectedSaree.name, weave: selectedSaree.weave, qty: 1, rateInr: rate }]
-            : [{ sareeId: "", sku: "CUSTOM", name: customName, weave: "Custom", qty: 1, rateInr: rate }];
+          const paidUpi = Math.max(0, Number(root.querySelector("#cbPaidUpi").value) || 0);
+          const paidCash = Math.max(0, Number(root.querySelector("#cbPaidCash").value) || 0);
+          const initialMode = paidUpi > 0 && paidCash > 0 ? "UPI+Cash" : paidUpi > 0 ? "UPI" : paidCash > 0 ? "Cash" : "Credit";
 
           const { order } = store.createBillAndOrder({
             customer: custId ? { id: custId } : { name: newName, phone: newPhone },
@@ -1003,21 +1090,205 @@
             items,
             deliveryMethod: root.querySelector("#cbDelivery").value,
             discountInr: Number(root.querySelector("#cbDiscount").value) || 0,
-            initialPaidInr: root.querySelector("#cbMode").value === "Credit" ? 0 : Number(root.querySelector("#cbPaid").value) || 0,
-            paymentMode: root.querySelector("#cbMode").value,
+            initialPaidInr: paidUpi,
+            paymentMode: paidUpi > 0 ? "UPI" : initialMode,
             dueDate: root.querySelector("#cbDue").value,
             notes: root.querySelector("#cbNotes").value.trim(),
           });
 
-          if (selectedSaree && ui.helpers) {
-            ui.helpers.deductSareeStock(selectedSaree.id, 1, `Bill ${order.billNo}`);
+          if (paidCash > 0) {
+            store.recordPayment({
+              customerId: order.customerId,
+              orderId: order.id,
+              amountInr: paidCash,
+              mode: "Cash",
+              memo: `Split cash payment against ${order.billNo}`,
+            });
           }
+
+          items.forEach((it) => {
+            if (it.sareeId && ui.helpers) ui.helpers.deductSareeStock(it.sareeId, it.qty, `Bill ${order.billNo}`);
+          });
           if (prefill.reqId) store.updateRequirementStatus(prefill.reqId, "CONVERTED");
 
           closeBizModal();
           syncAfterMutation();
-          toast(`Bill ${order.billNo} created!`);
+          toast(`Bill ${order.billNo} (${items.length} item${items.length > 1 ? "s" : ""}) created!`);
         });
+      }
+    );
+  }
+
+  function openApprovalHoldModal() {
+    const store = global.PSMStore;
+    const sarees = getSarees().filter((s) => Number(s.stock) > 0 && s.status !== "Draft");
+    openBizModal(
+      "Place Saree On Approval / Family Hold",
+      `<form id="holdForm" class="auth-form">
+        <select id="hdSaree" required>
+          ${sarees.map((s) => `<option value="${esc(s.id)}">${esc(s.sku)} — ${esc(s.name)} (Stock: ${s.stock})</option>`).join("")}
+        </select>
+        <input id="hdName" type="text" placeholder="Patron Name *" required />
+        <input id="hdPhone" type="tel" placeholder="WhatsApp / Mobile *" required />
+        <input id="hdDue" type="date" value="${store.isoDaysOffset(2)}" required />
+        <input id="hdNotes" type="text" placeholder="Note (e.g., 2-hour hold or home approval)" />
+        <button type="submit" class="btn btn-primary zari-shimmer full-width">Record Hold &amp; Reserve</button>
+      </form>`,
+      (root) => {
+        root.querySelector("#holdForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const s = getSarees().find((x) => x.id === root.querySelector("#hdSaree").value);
+          if (!s) return;
+          store.createApprovalHold({
+            sareeId: s.id,
+            sku: s.sku,
+            sareeName: s.name,
+            customerName: root.querySelector("#hdName").value,
+            customerPhone: root.querySelector("#hdPhone").value,
+            returnDueDate: root.querySelector("#hdDue").value,
+            notes: root.querySelector("#hdNotes").value,
+          });
+          if (ui.helpers) ui.helpers.deductSareeStock(s.id, 1, `On Approval / Hold: ${root.querySelector("#hdName").value.trim()}`);
+          closeBizModal();
+          syncAfterMutation();
+          toast(`${s.sku} placed on hold — stock reserved.`);
+        });
+      }
+    );
+  }
+
+  function openReturnCreditModal(customerId) {
+    const cust = global.PSMStore.db.customers.find((c) => c.id === customerId);
+    if (!cust) return;
+    const sarees = getSarees();
+    openBizModal(
+      `Return / Exchange Credit — ${cust.name}`,
+      `<form id="retCreditForm" class="auth-form">
+        <input id="rcAmt" type="number" min="1" placeholder="Credit Amount (₹) *" required />
+        <select id="rcSaree">
+          <option value="">-- Optional: Restock Returned Saree --</option>
+          ${sarees.map((s) => `<option value="${esc(s.id)}">${esc(s.sku)} — ${esc(s.name)}</option>`).join("")}
+        </select>
+        <input id="rcMemo" type="text" placeholder="Reason (e.g., exchanged for Emerald Kanchipuram)" required />
+        <button type="submit" class="btn btn-primary zari-shimmer full-width">Post Return Credit to Khata</button>
+      </form>`,
+      (root) => {
+        root.querySelector("#retCreditForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const restockId = root.querySelector("#rcSaree").value;
+          global.PSMStore.recordReturnCredit({
+            customerId,
+            amountInr: Number(root.querySelector("#rcAmt").value),
+            memo: root.querySelector("#rcMemo").value,
+            restockSareeId: restockId,
+          });
+          if (restockId && ui.helpers) ui.helpers.deductSareeStock(restockId, -1, `Returned by ${cust.name}`);
+          closeBizModal();
+          syncAfterMutation();
+          toast("Return credit posted to khata");
+        });
+      }
+    );
+  }
+
+  function renderWeaversTab() {
+    const el = document.getElementById("studioWeaversTab");
+    if (!el) return;
+    const rows = global.PSMStore.getAllWeaverBalances ? global.PSMStore.getAllWeaverBalances() : [];
+    const totalPayable = rows.reduce((s, r) => s + r.balance.payable, 0);
+    el.innerHTML = `
+      <div class="panel-topbar">
+        <div>
+          <h2>Weavers &amp; Wholesalers Payable Ledger</h2>
+          <p class="muted-note">Track credit purchases from weaving clusters, advances paid, and pending amounts we owe (Demo Data).</p>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm zari-shimmer" id="addWeaverEntryBtn">+ Record Purchase / Payment</button>
+      </div>
+      <div class="kpi-grid" style="grid-template-columns:repeat(2,1fr); max-width:540px;">
+        <div class="kpi-card kpi-highlight"><span class="kpi-label">Total Payable to Weavers</span><strong class="kpi-value">${fmtInr(totalPayable)}</strong></div>
+        <div class="kpi-card"><span class="kpi-label">Active Weaving Clusters</span><strong class="kpi-value">${rows.length}</strong></div>
+      </div>
+      <div class="biz-list">
+        ${rows
+          .map(
+            ({ supplier, balance }) => `
+            <article class="biz-order-card">
+              <div class="biz-order-head">
+                <div>
+                  <span class="demo-badge">${esc(supplier.cluster || "Weaver")}</span>
+                  <h3>${esc(supplier.name)}</h3>
+                  <small class="muted-note">${esc(supplier.phone || "")} • Purchased: ${fmtInr(balance.purchased)} • Paid: ${fmtInr(balance.paid)}</small>
+                </div>
+                <div class="biz-order-amt">
+                  <strong>${fmtInr(balance.payable)}</strong>
+                  <small>${balance.payable > 0 ? "We Owe" : "Settled"}</small>
+                </div>
+              </div>
+              <div class="biz-btn-row" style="margin-top:0.65rem;">
+                <button type="button" class="btn btn-outline btn-xs" data-weaver-pay="${esc(supplier.id)}">Record Payment</button>
+                <button type="button" class="btn btn-outline btn-xs" data-weaver-buy="${esc(supplier.id)}">Record Purchase</button>
+              </div>
+            </article>`
+          )
+          .join("")}
+      </div>
+    `;
+  }
+
+  function openWeaverEntryModal(supplierId = "", defaultType = "PURCHASE") {
+    const sups = global.PSMStore.db.suppliers;
+    openBizModal(
+      defaultType === "PAYMENT" ? "Record Payment to Weaver" : "Record Purchase from Weaver",
+      `<form id="weaverEntryForm" class="auth-form">
+        <select id="weSup">${sups.map((s) => `<option value="${esc(s.id)}" ${s.id === supplierId ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select>
+        <select id="weType">
+          <option value="PURCHASE" ${defaultType === "PURCHASE" ? "selected" : ""}>Purchase Bill (We Owe +)</option>
+          <option value="PAYMENT" ${defaultType === "PAYMENT" ? "selected" : ""}>Payment / Advance Paid (−)</option>
+          <option value="RETURN">Return to Weaver (−)</option>
+        </select>
+        <input id="weAmt" type="number" min="1" placeholder="Amount (₹) *" required />
+        <input id="weRef" type="text" placeholder="Invoice / UTR Ref" />
+        <input id="weMemo" type="text" placeholder="Details (e.g., 3 Kanchipuram bridal pieces)" required />
+        <button type="submit" class="btn btn-primary zari-shimmer full-width">Save Weaver Entry</button>
+      </form>`,
+      (root) => {
+        root.querySelector("#weaverEntryForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          global.PSMStore.recordWeaverEntry({
+            supplierId: root.querySelector("#weSup").value,
+            type: root.querySelector("#weType").value,
+            amountInr: Number(root.querySelector("#weAmt").value),
+            refId: root.querySelector("#weRef").value,
+            memo: root.querySelector("#weMemo").value,
+          });
+          closeBizModal();
+          syncAfterMutation();
+          toast("Weaver ledger updated");
+        });
+      }
+    );
+  }
+
+  function openPromoPostModal(saree) {
+    const hasOrigin = window.location.origin && window.location.origin !== "null";
+    const link = hasOrigin ? `${window.location.origin}${window.location.pathname}#saree-${encodeURIComponent(saree.id)}` : "";
+    const caption = `NEW CURATION • PADMAJA SAREE MANDIR\n${saree.name}\n${saree.weave} | ${saree.colorFamily || "Pure Silk"} | ${saree.drapeWeight || "Heritage Drape"}\n${fmtInr(saree.priceInr)}${saree.stock === 1 ? " • Only 1 Hand-Picked Piece" : ""}\n${link ? `View & Book Video Drape: ${link}` : "Reply on WhatsApp for live video drape."}`;
+    openBizModal(
+      "WhatsApp Status / Broadcast Post",
+      `<div class="auth-form">
+        <label style="font-size:0.84rem; font-weight:700;">Ready-to-share caption</label>
+        <textarea id="promoCaptionBox" rows="6" readonly>${esc(caption)}</textarea>
+        <div class="biz-btn-row">
+          <button type="button" class="btn btn-primary btn-sm zari-shimmer" id="copyPromoBtn">Copy Caption</button>
+          <button type="button" class="btn btn-outline btn-sm" id="waPromoBtn">Open in WhatsApp</button>
+        </div>
+      </div>`,
+      (root) => {
+        root.querySelector("#copyPromoBtn").addEventListener("click", () => {
+          if (navigator.clipboard) navigator.clipboard.writeText(caption).then(() => toast("Caption copied!"));
+          else toast("Select and copy the caption above.");
+        });
+        root.querySelector("#waPromoBtn").addEventListener("click", () => wa(caption));
       }
     );
   }
@@ -1295,6 +1566,7 @@
     if (!document.getElementById("studioOrdersTab")?.hidden) renderOrdersTab();
     if (!document.getElementById("studioCustomersTab")?.hidden) renderCustomersTab();
     if (!document.getElementById("studioDuesTab")?.hidden) renderDuesTab();
+    if (!document.getElementById("studioWeaversTab")?.hidden) renderWeaversTab();
     if (!document.getElementById("studioRequirementsTab")?.hidden) renderRequirementsTab();
     if (!document.getElementById("studioAnalyticsTab")?.hidden) renderAnalyticsTab();
     if (!document.getElementById("studioSettingsTab")?.hidden) renderSettingsTab();
@@ -1353,6 +1625,7 @@
       if (ovAct) {
         const act = ovAct.dataset.ovAct;
         if (act === "bill") openCreateBillModal();
+        if (act === "hold") openApprovalHoldModal();
         if (act === "payment") {
           const firstDue = global.PSMStore.getPendingDuesList()[0];
           if (firstDue) openRecordPaymentModal(firstDue.customer.id);
@@ -1417,6 +1690,22 @@
         }
         return;
       }
+
+      const appReturn = e.target.closest("[data-app-return]");
+      if (appReturn) {
+        const rec = global.PSMStore.markApprovalReturned(appReturn.dataset.appReturn);
+        if (rec && ui.helpers) ui.helpers.deductSareeStock(rec.sareeId, -1, `Returned from hold (${rec.customerName})`);
+        syncAfterMutation();
+        toast("Saree returned to live stock");
+        return;
+      }
+
+      if (e.target.id === "ledgerReturnBtn") return openReturnCreditModal(ui.selectedCustomerId);
+      if (e.target.id === "addWeaverEntryBtn") return openWeaverEntryModal("", "PURCHASE");
+      const wPay = e.target.closest("[data-weaver-pay]");
+      if (wPay) return openWeaverEntryModal(wPay.dataset.weaverPay, "PAYMENT");
+      const wBuy = e.target.closest("[data-weaver-buy]");
+      if (wBuy) return openWeaverEntryModal(wBuy.dataset.weaverBuy, "PURCHASE");
 
       // Customers & Ledger tab actions
       if (e.target.id === "custAddBtn") return openAddCustomerModal();
@@ -1704,11 +1993,13 @@
     renderOrdersTab,
     renderCustomersTab,
     renderDuesTab,
+    renderWeaversTab,
     renderRequirementsTab,
     renderAnalyticsTab,
     renderSettingsTab,
     renderCheckoutUpiPanel,
     openStockLogModal,
+    openPromoPostModal,
     printBill,
     printSareeTag,
     openPolicyModal,

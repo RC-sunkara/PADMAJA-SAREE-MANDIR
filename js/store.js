@@ -16,6 +16,8 @@
     requirements: "psm_requirements_v1",
     stockLogs: "psm_stock_logs_v1",
     alerts: "psm_alerts_v1",
+    approvals: "psm_approvals_v1",
+    weaverLedger: "psm_weaver_ledger_v1",
   };
 
   function isoDaysOffset(days) {
@@ -46,6 +48,7 @@
     defaultHsn: "5007",
     gstRatePct: 5,
     highContrastQrPrint: true,
+    lastBackupAt: "",
     deliveryOptions: {
       pickup: { label: "Home Studio Pickup", feeInr: 0, freeAboveInr: 0, eta: "Same day by appointment" },
       local: { label: "Local Express Hand Delivery", feeInr: 250, freeAboveInr: 20000, eta: "Same / next day within city" },
@@ -456,7 +459,30 @@
       },
     ];
 
-    return { customers, orders, ledger, payments, requirements, stockLogs, alerts };
+    const approvals = [
+      {
+        id: "APP-001",
+        sareeId: "PSM-GAD-004",
+        sku: "PSM-GAD-004",
+        sareeName: "Traditional Gadwal Silk with Kuttu Zari Pallu",
+        customerId: "CUST-101",
+        customerName: "Smt. Kavitha Nair (Demo)",
+        customerPhone: "9000011001",
+        givenDate: isoDaysOffset(-2),
+        returnDueDate: isoDaysOffset(1),
+        status: "HELD",
+        notes: "Taken home briefly to show daughter — do not double-sell.",
+      },
+    ];
+
+    const weaverLedger = [
+      { id: "WL-001", supplierId: "SUP-KAN", date: isoDaysOffset(-40), type: "PURCHASE", direction: "DEBIT", amountInr: 68000, refId: "KAN-INV-14", mode: "Credit", memo: "2 Kanchipuram bridal silk sarees (Demo)" },
+      { id: "WL-002", supplierId: "SUP-KAN", date: isoDaysOffset(-25), type: "PAYMENT", direction: "CREDIT", amountInr: 45000, refId: "IMPS-8812", mode: "Bank", memo: "Part settlement via IMPS" },
+      { id: "WL-003", supplierId: "SUP-BAN", date: isoDaysOffset(-20), type: "PURCHASE", direction: "DEBIT", amountInr: 55000, refId: "BAN-LOT-09", mode: "Credit", memo: "2 Banarasi katan brocades (Demo)" },
+      { id: "WL-004", supplierId: "SUP-BAN", date: isoDaysOffset(-10), type: "PAYMENT", direction: "CREDIT", amountInr: 55000, refId: "NEFT-4012", mode: "Bank", memo: "Settled in full" },
+    ];
+
+    return { customers, orders, ledger, payments, requirements, stockLogs, alerts, approvals, weaverLedger };
   }
 
   function safeLoad(key, fallback) {
@@ -516,6 +542,8 @@
       requirements: hasExisting ? safeLoad(KEYS.requirements, []) : seed.requirements,
       stockLogs: hasExisting ? safeLoad(KEYS.stockLogs, []) : seed.stockLogs,
       alerts: hasExisting ? safeLoad(KEYS.alerts, []) : seed.alerts,
+      approvals: global.localStorage.getItem(KEYS.approvals) ? safeLoad(KEYS.approvals, []) : seed.approvals,
+      weaverLedger: global.localStorage.getItem(KEYS.weaverLedger) ? safeLoad(KEYS.weaverLedger, []) : seed.weaverLedger,
     };
     if (!hasExisting) persistAll(data);
     return data;
@@ -531,6 +559,8 @@
     safeSave(KEYS.requirements, d.requirements);
     safeSave(KEYS.stockLogs, d.stockLogs);
     safeSave(KEYS.alerts, d.alerts);
+    safeSave(KEYS.approvals, d.approvals);
+    safeSave(KEYS.weaverLedger, d.weaverLedger);
   }
 
   const db = initData();
@@ -1109,15 +1139,119 @@
   }
 
   function exportFullBackupJSON(sarees) {
+    db.settings.lastBackupAt = new Date().toISOString();
+    safeSave(KEYS.settings, db.settings);
     const payload = {
       app: "Padmaja Saree Mandir",
-      version: 1,
-      exportedAt: new Date().toISOString(),
+      version: 2,
+      exportedAt: db.settings.lastBackupAt,
       sarees,
       ...db,
     };
     downloadFile(`padmaja-backup-${todayStr()}.json`, JSON.stringify(payload, null, 2), "application/json");
     return payload;
+  }
+
+  function getDaysSinceBackup() {
+    if (!db.settings.lastBackupAt) return 999;
+    return daysBetween(String(db.settings.lastBackupAt).slice(0, 10), todayStr());
+  }
+
+  function createApprovalHold({ sareeId, sku, sareeName, customerId = "", customerName, customerPhone, returnDueDate, notes = "" }) {
+    const rec = {
+      id: nextId("APP"),
+      sareeId,
+      sku,
+      sareeName,
+      customerId,
+      customerName: String(customerName || "").trim(),
+      customerPhone: String(customerPhone || "").trim(),
+      givenDate: todayStr(),
+      returnDueDate: returnDueDate || isoDaysOffset(2),
+      status: "HELD",
+      notes: String(notes || "").trim(),
+    };
+    db.approvals.unshift(rec);
+    safeSave(KEYS.approvals, db.approvals);
+    pushAlert({
+      kind: "APPROVAL_HOLD",
+      title: "Saree Placed On Approval / Hold",
+      body: `${sku} held by ${rec.customerName} (return by ${rec.returnDueDate}).`,
+      tab: "inventory",
+    });
+    return rec;
+  }
+
+  function markApprovalReturned(approvalId) {
+    const rec = db.approvals.find((a) => a.id === approvalId);
+    if (!rec || rec.status !== "HELD") return null;
+    rec.status = "RETURNED";
+    rec.returnedDate = todayStr();
+    safeSave(KEYS.approvals, db.approvals);
+    return rec;
+  }
+
+  function getActiveApprovals() {
+    return db.approvals.filter((a) => a.status === "HELD");
+  }
+
+  function recordReturnCredit({ customerId, orderId = "", amountInr, memo = "", restockSareeId = "" }) {
+    const amt = Math.max(0, Math.round(Number(amountInr) || 0));
+    const cust = db.customers.find((c) => c.id === customerId);
+    if (!cust || amt <= 0) return null;
+    const refId = orderId ? (db.orders.find((o) => o.id === orderId)?.billNo || orderId) : nextId("RET");
+    const entry = recordLedgerEntry({
+      customerId,
+      date: todayStr(),
+      type: "RETURN_CREDIT",
+      direction: "CREDIT",
+      amountInr: amt,
+      refId,
+      mode: "Credit Note",
+      memo: memo || `Return / Exchange credit (${refId})`,
+    });
+    pushAlert({
+      kind: "RETURN_CREDIT",
+      title: "Return / Exchange Credit Recorded",
+      body: `₹${amt.toLocaleString("en-IN")} credited to ${cust.name} (${refId}).`,
+      tab: "customers",
+    });
+    return { entry, restockSareeId };
+  }
+
+  function recordWeaverEntry({ supplierId, type = "PURCHASE", amountInr, mode = "Credit", refId = "", date = "", memo = "" }) {
+    const amt = Math.max(0, Math.round(Number(amountInr) || 0));
+    if (!supplierId || amt <= 0) return null;
+    const direction = type === "PAYMENT" || type === "RETURN" ? "CREDIT" : "DEBIT";
+    const entry = {
+      id: nextId("WL"),
+      supplierId,
+      date: date || todayStr(),
+      type,
+      direction,
+      amountInr: amt,
+      refId: String(refId || "").trim(),
+      mode,
+      memo: String(memo || "").trim(),
+    };
+    db.weaverLedger.unshift(entry);
+    safeSave(KEYS.weaverLedger, db.weaverLedger);
+    return entry;
+  }
+
+  function getWeaverBalance(supplierId) {
+    const rows = db.weaverLedger.filter((w) => w.supplierId === supplierId);
+    let purchased = 0;
+    let paid = 0;
+    rows.forEach((r) => {
+      if (r.direction === "DEBIT") purchased += Number(r.amountInr) || 0;
+      else paid += Number(r.amountInr) || 0;
+    });
+    return { purchased, paid, payable: Math.max(0, purchased - paid), rows };
+  }
+
+  function getAllWeaverBalances() {
+    return db.suppliers.map((sup) => ({ supplier: sup, balance: getWeaverBalance(sup.id) }));
   }
 
   function restoreBackupPayload(parsed) {
@@ -1133,6 +1267,8 @@
     db.requirements = Array.isArray(parsed.requirements) ? parsed.requirements : [];
     db.stockLogs = Array.isArray(parsed.stockLogs) ? parsed.stockLogs : [];
     db.alerts = Array.isArray(parsed.alerts) ? parsed.alerts : [];
+    db.approvals = Array.isArray(parsed.approvals) ? parsed.approvals : [];
+    db.weaverLedger = Array.isArray(parsed.weaverLedger) ? parsed.weaverLedger : [];
     persistAll(db);
     return Array.isArray(parsed.sarees) ? parsed.sarees : null;
   }
@@ -1148,6 +1284,8 @@
     db.requirements = seed.requirements;
     db.stockLogs = seed.stockLogs;
     db.alerts = seed.alerts;
+    db.approvals = seed.approvals;
+    db.weaverLedger = seed.weaverLedger;
     persistAll(db);
   }
 
@@ -1182,6 +1320,14 @@
     buildCSV,
     exportCSV,
     exportFullBackupJSON,
+    getDaysSinceBackup,
+    createApprovalHold,
+    markApprovalReturned,
+    getActiveApprovals,
+    recordReturnCredit,
+    recordWeaverEntry,
+    getWeaverBalance,
+    getAllWeaverBalances,
     restoreBackupPayload,
     resetAllBusinessDemoData,
   };

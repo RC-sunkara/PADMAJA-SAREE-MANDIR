@@ -13,6 +13,9 @@ const CONFIG = {
     wishlist: "psm_wishlist_v3",
     currency: "psm_currency_v3",
     textSize: "psm_text_size_v1",
+    lang: "psm_lang_v1",
+    recent: "psm_recent_v1",
+    savedAddr: "psm_saved_addr_v1",
     sellerUnlocked: "psm_seller_unlocked_v3",
   },
 };
@@ -336,6 +339,7 @@ function syncBodyScrollLock() {
     !authModal.hidden ||
     !qvModal.hidden ||
     (typeof zoomModal !== "undefined" && zoomModal && !zoomModal.hidden) ||
+    (typeof compareModal !== "undefined" && compareModal && !compareModal.hidden) ||
     cartDrawer.classList.contains("open");
   document.body.style.overflow = overlayOpen ? "hidden" : "";
 }
@@ -995,6 +999,7 @@ function openQuickView(sareeId) {
   if (!saree) return;
   closeAllOverlays("qv");
   activeQvId = sareeId;
+  recordRecentlyViewed(sareeId);
   renderQuickView(saree);
   qvBackdrop.hidden = false;
   qvModal.hidden = false;
@@ -1007,6 +1012,13 @@ function renderQuickView(saree) {
   const isSaved = state.wishlist.includes(saree.id);
   const emi6 = calculateEmiPlan(saree.priceInr, 6);
   const activeImg = sanitizeImageUrl(viewMode === "model" ? saree.modelPhoto : saree.mainPhoto);
+  const pairSarees = state.sarees
+    .filter((s) => s.id !== saree.id && s.status !== "Draft" && s.stock > 0)
+    .slice(0, 3);
+  const etaNote =
+    state.currency === "USD"
+      ? "Global DHL / FedEx: 5–8 business days. Approx. USD shown; card/payment link billed in INR or USD."
+      : "Delivery ETA: Local 1 day • Pan-India 3–5 days • Worldwide 5–8 days.";
 
   qvContent.innerHTML = `
     <div class="qv-grid">
@@ -1018,6 +1030,14 @@ function renderQuickView(saree) {
                 <span class="qv-zoom-hint">Zoom Closer</span>
               </button>`
             : buildSareeVisualHTML(saree, viewMode)
+        }
+        ${
+          saree.mainPhoto && saree.modelPhoto
+            ? `<div class="qv-thumbs">
+                <button type="button" class="qv-thumb-btn ${viewMode === "flat" ? "active" : ""}" id="qvThumbFlat"><img src="${sanitizeImageUrl(saree.mainPhoto)}" alt="Folded view" /></button>
+                <button type="button" class="qv-thumb-btn ${viewMode === "model" ? "active" : ""}" id="qvThumbModel"><img src="${sanitizeImageUrl(saree.modelPhoto)}" alt="Draped view" /></button>
+              </div>`
+            : ""
         }
         <div class="view-swap-bar" style="margin-top: 0.75rem;">
           <button type="button" class="view-pill ${viewMode === "flat" ? "active" : ""}" id="qvFlatBtn">Folded Weave</button>
@@ -1044,6 +1064,9 @@ function renderQuickView(saree) {
           <div><span>Blouse Piece</span>${escapeHTML(saree.blouseNote || "Included")}</div>
           <div><span>Occasion</span>${escapeHTML(saree.occasion)}</div>
         </div>
+        <div class="qv-note-box">
+          <strong>Daylight &amp; Delivery:</strong> ${etaNote} Slight shade variation may occur across screens — request a live daylight WhatsApp drape anytime.
+        </div>
         <p style="font-size:0.84rem; color:var(--crimson-78); margin-bottom:1rem;"><strong>Care:</strong> ${escapeHTML(saree.care)}</p>
 
         <div style="display:flex; flex-direction:column; gap:0.65rem;">
@@ -1052,17 +1075,48 @@ function renderQuickView(saree) {
               ? `<button type="button" class="btn btn-primary zari-shimmer full-width" id="qvSimilarBtn">Ask Padmaja for Similar Weave →</button>`
               : `<button type="button" class="btn btn-primary zari-shimmer full-width" id="qvAddBtn">Add to Shopping Bag</button>`
           }
+          ${
+            !isSoldOut && saree.stock === 1
+              ? `<button type="button" class="btn btn-outline full-width" id="qvHoldBtn">Hold for 2 Hours (Check with Family)</button>`
+              : ""
+          }
           <button type="button" class="btn btn-outline full-width" id="qvWaBtn">Ask Padmaja / Book Video Drape</button>
           <div style="display:flex; gap:0.55rem; flex-wrap:wrap;">
             <button type="button" class="btn btn-outline btn-sm" style="flex:1;" id="qvWishBtn">${isSaved ? "♥ In Shortlist" : "♡ Add to Shortlist"}</button>
             <button type="button" class="btn btn-outline btn-sm" style="flex:1;" id="qvShareBtn">↗ Share with Family</button>
           </div>
         </div>
+
+        ${
+          pairSarees.length
+            ? `<div class="qv-pair-row">
+                <strong style="font-family:var(--font-display); font-size:1.18rem;">Also Selected for You</strong>
+                <div class="qv-pair-grid">
+                  ${pairSarees
+                    .map(
+                      (p) => `<button type="button" class="qv-pair-card" data-qv-jump="${escapeHTML(p.id)}">
+                        ${p.mainPhoto ? `<img src="${sanitizeImageUrl(p.mainPhoto)}" alt="" loading="lazy" />` : ""}
+                        <div><strong>${escapeHTML(p.weave)}</strong><br/><span>${formatPrice(p.priceInr)}</span></div>
+                      </button>`
+                    )
+                    .join("")}
+                </div>
+              </div>`
+            : ""
+        }
       </div>
     </div>
   `;
 
   document.getElementById("qvZoomTrigger")?.addEventListener("click", () => openZoomModal(activeImg, saree.name));
+  document.getElementById("qvThumbFlat")?.addEventListener("click", () => { state.cardViews[saree.id] = "flat"; renderQuickView(saree); renderStorefront(false); });
+  document.getElementById("qvThumbModel")?.addEventListener("click", () => { state.cardViews[saree.id] = "model"; renderQuickView(saree); renderStorefront(false); });
+  document.getElementById("qvHoldBtn")?.addEventListener("click", () => {
+    openWhatsApp(`Namaste Padmaja Saree Mandir! Please hold "${saree.name}" (SKU: ${saree.sku}, ${formatPrice(saree.priceInr)}) for 2 hours while I confirm with my family. (Happy to place a ₹2,000 token advance if needed.)`);
+  });
+  qvContent.querySelectorAll("[data-qv-jump]").forEach((btn) => {
+    btn.addEventListener("click", () => openQuickView(btn.dataset.qvJump));
+  });
   document.getElementById("qvFlatBtn").addEventListener("click", () => {
     state.cardViews[saree.id] = "flat";
     renderQuickView(saree);
@@ -1461,7 +1515,12 @@ function renderCheckoutBreakdown(totals) {
 }
 
 document.getElementById("deliveryMethodGroup")?.addEventListener("change", renderPaymentDetails);
-document.getElementById("checkoutAddonsGroup")?.addEventListener("change", renderPaymentDetails);
+document.getElementById("checkoutAddonsGroup")?.addEventListener("change", () => {
+  const blouseCb = document.querySelector('input[name="checkoutAddon"][value="blouseStitch"]');
+  const blouseBox = document.getElementById("blouseMethodBox");
+  if (blouseBox) blouseBox.hidden = !(blouseCb && blouseCb.checked);
+  renderPaymentDetails();
+});
 
 document.getElementById("paymentMethodGroup").addEventListener("click", (e) => {
   const btn = e.target.closest(".pay-option");
@@ -1560,9 +1619,16 @@ document.getElementById("checkoutForm").addEventListener("submit", (e) => {
     email: document.getElementById("custEmail").value.trim(),
     address: document.getElementById("custAddress").value.trim(),
   };
-  if (!customer.name || !customer.phone || !customer.email || !customer.address) {
-    showToast("Please complete all required delivery details.");
+  if (!customer.name || !customer.phone || !customer.address) {
+    showToast("Please enter your name, phone number, and delivery address.");
     return;
+  }
+  const giftNote = document.getElementById("custGiftNote")?.value.trim() || "";
+  const blouseMethod = totals.addons.includes("blouseStitch")
+    ? document.getElementById("blouseMethodSelect")?.value || "Confirm on WhatsApp"
+    : "";
+  if (document.getElementById("rememberAddressCheck")?.checked) {
+    saveToStorage(CONFIG.storageKeys.savedAddr, customer);
   }
 
   const utRef = document.getElementById("checkoutUtrInput")?.value.trim() || "";
@@ -1596,7 +1662,11 @@ document.getElementById("checkoutForm").addEventListener("submit", (e) => {
       paymentMode: state.activePaymentMethod === "EMI" ? `EMI (${state.selectedEmiMonths} Mo)` : state.activePaymentMethod,
       utRef,
       paymentPendingVerification: isUpiVerify,
-      notes: isUpiVerify ? "Online checkout via dynamic UPI QR — awaiting UTR verification." : "Online storefront order",
+      notes: [
+        isUpiVerify ? "Online checkout via dynamic UPI QR — awaiting UTR verification." : "Online storefront order",
+        blouseMethod ? `Blouse: ${blouseMethod}` : "",
+        giftNote ? `Gift Note: ${giftNote}` : "",
+      ].filter(Boolean).join(" | "),
     });
     orderId = created.order.billNo;
   }
@@ -1823,6 +1893,7 @@ const studioPanels = {
   orders: document.getElementById("studioOrdersTab"),
   customers: document.getElementById("studioCustomersTab"),
   dues: document.getElementById("studioDuesTab"),
+  weavers: document.getElementById("studioWeaversTab"),
   inventory: document.getElementById("studioInventoryTab"),
   form: document.getElementById("studioFormTab"),
   requirements: document.getElementById("studioRequirementsTab"),
@@ -1846,6 +1917,7 @@ function switchStudioTab(tabKey) {
     if (tabKey === "orders") window.PSMBusiness.renderOrdersTab();
     if (tabKey === "customers") window.PSMBusiness.renderCustomersTab();
     if (tabKey === "dues") window.PSMBusiness.renderDuesTab();
+    if (tabKey === "weavers") window.PSMBusiness.renderWeaversTab();
     if (tabKey === "requirements") window.PSMBusiness.renderRequirementsTab();
     if (tabKey === "analytics") window.PSMBusiness.renderAnalyticsTab();
     if (tabKey === "settings") window.PSMBusiness.renderSettingsTab();
@@ -1894,7 +1966,9 @@ function renderSellerDashboard() {
             <button type="button" class="qty-btn" data-inv-inc="${escapeHTML(s.id)}" aria-label="Increase stock">+</button>
           </div>
           <div class="inv-actions">
+            <button type="button" class="btn btn-outline btn-xs" data-inv-wa="${escapeHTML(s.id)}">WA Post</button>
             <button type="button" class="btn btn-outline btn-xs" data-inv-tag="${escapeHTML(s.id)}">QR Tag</button>
+            <button type="button" class="btn btn-outline btn-xs" data-inv-archive="${escapeHTML(s.id)}">${s.status === "Draft" ? "Restore" : "Archive"}</button>
             <button type="button" class="btn btn-outline btn-xs" data-inv-toggle="${escapeHTML(s.id)}">
               ${isSold || s.status === "Draft" ? "Publish" : "Mark Sold Out"}
             </button>
@@ -1912,6 +1986,24 @@ document.getElementById("sellerInventoryList").addEventListener("click", (e) => 
   if (dec) return adjustSellerStock(dec.dataset.invDec, -1);
   const inc = e.target.closest("[data-inv-inc]");
   if (inc) return adjustSellerStock(inc.dataset.invInc, 1);
+
+  const waPostBtn = e.target.closest("[data-inv-wa]");
+  if (waPostBtn && window.PSMBusiness) {
+    const s = state.sarees.find((item) => item.id === waPostBtn.dataset.invWa);
+    if (s) window.PSMBusiness.openPromoPostModal(s);
+    return;
+  }
+
+  const archBtn = e.target.closest("[data-inv-archive]");
+  if (archBtn) {
+    const s = state.sarees.find((item) => item.id === archBtn.dataset.invArchive);
+    if (s) {
+      s.status = s.status === "Draft" ? deriveStatus(s.stock, "In Stock") : "Draft";
+      persistAndSyncAll();
+      showToast(s.status === "Draft" ? `Archived "${s.name}" (hidden from store)` : `Restored "${s.name}"`);
+    }
+    return;
+  }
 
   const tagBtn = e.target.closest("[data-inv-tag]");
   if (tagBtn && window.PSMBusiness) {
@@ -2525,6 +2617,189 @@ if (backToTopBtn) {
   backToTopBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 }
 
+// ==========================================================================
+// SPRINT 1: RECENTLY VIEWED, COMPARE, SAVED ADDRESS, QUICK FILL & LANGUAGE
+// ==========================================================================
+let recentIds = loadFromStorage(CONFIG.storageKeys.recent, []);
+
+function recordRecentlyViewed(sareeId) {
+  recentIds = [sareeId, ...recentIds.filter((id) => id !== sareeId)].slice(0, 5);
+  saveToStorage(CONFIG.storageKeys.recent, recentIds);
+  renderRecentlyViewed();
+}
+
+function renderRecentlyViewed() {
+  const sec = document.getElementById("recentSection");
+  const row = document.getElementById("recentRow");
+  if (!sec || !row) return;
+  const items = recentIds
+    .map((id) => state.sarees.find((s) => s.id === id && s.status !== "Draft"))
+    .filter(Boolean);
+  sec.hidden = items.length === 0;
+  row.innerHTML = items
+    .map(
+      (s) => `<button type="button" class="recent-card" data-recent-open="${escapeHTML(s.id)}">
+        ${s.mainPhoto ? `<img src="${sanitizeImageUrl(s.mainPhoto)}" alt="" loading="lazy" />` : ""}
+        <div><strong>${escapeHTML(s.name)}</strong><span>${escapeHTML(s.colorFamily || s.weave)} • ${formatPrice(s.priceInr)}</span></div>
+      </button>`
+    )
+    .join("");
+}
+
+document.getElementById("recentRow")?.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-recent-open]");
+  if (btn) openQuickView(btn.dataset.recentOpen);
+});
+document.getElementById("clearRecentBtn")?.addEventListener("click", () => {
+  recentIds = [];
+  saveToStorage(CONFIG.storageKeys.recent, recentIds);
+  renderRecentlyViewed();
+});
+
+// Side-by-Side Family Compare Modal
+const compareBackdrop = document.getElementById("compareBackdrop");
+const compareModal = document.getElementById("compareModal");
+const compareBody = document.getElementById("compareBody");
+
+function openCompareModal() {
+  const items = state.sarees.filter((s) => state.wishlist.includes(s.id) && s.status !== "Draft").slice(0, 4);
+  if (items.length < 2) return showToast("Add at least 2 sarees to your Shortlist to compare side-by-side.");
+  compareBody.innerHTML = `
+    <div class="table-wrap">
+      <table class="compare-table">
+        <thead><tr><th>Feature</th>${items.map((s) => `<th>${escapeHTML(s.name)}</th>`).join("")}</tr></thead>
+        <tbody>
+          <tr><td>Photo</td>${items.map((s) => `<td>${s.mainPhoto ? `<img src="${sanitizeImageUrl(s.mainPhoto)}" alt="" />` : escapeHTML(s.weave)}</td>`).join("")}</tr>
+          <tr><td>Price</td>${items.map((s) => `<td><strong>${formatPrice(s.priceInr)}</strong></td>`).join("")}</tr>
+          <tr><td>Colour</td>${items.map((s) => `<td>${escapeHTML(s.colorFamily || "Silk")}</td>`).join("")}</tr>
+          <tr><td>Weave &amp; Origin</td>${items.map((s) => `<td>${escapeHTML(s.weave)} (${escapeHTML(s.region)})</td>`).join("")}</tr>
+          <tr><td>Drape Weight</td>${items.map((s) => `<td>${escapeHTML(s.drapeWeight || "Medium")}</td>`).join("")}</tr>
+          <tr><td>Zari</td>${items.map((s) => `<td>${escapeHTML(s.zariType || "Zari")}</td>`).join("")}</tr>
+          <tr><td>Blouse Piece</td>${items.map((s) => `<td>${escapeHTML(s.blouseNote || "Included")}</td>`).join("")}</tr>
+          <tr><td>Occasion</td>${items.map((s) => `<td>${escapeHTML(s.occasion)}</td>`).join("")}</tr>
+          <tr><td>Action</td>${items.map((s) => `<td>${s.stock > 0 ? `<button type="button" class="btn btn-primary btn-xs" data-cmp-add="${escapeHTML(s.id)}">Add to Bag</button>` : "Sold Out"}</td>`).join("")}</tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="margin-top:0.85rem; text-align:right;">
+      <button type="button" class="btn btn-primary btn-sm zari-shimmer" id="cmpShareWaBtn">Share Comparison on WhatsApp →</button>
+    </div>
+  `;
+  compareBody.querySelectorAll("[data-cmp-add]").forEach((b) => {
+    b.addEventListener("click", () => { addToCart(b.dataset.cmpAdd); closeCompareModal(); });
+  });
+  document.getElementById("cmpShareWaBtn")?.addEventListener("click", () => {
+    const lines = items.map((s, i) => `${i + 1}. ${s.name} | ${s.colorFamily || s.weave} | ${s.drapeWeight || "Silk"} | ${formatPrice(s.priceInr)}`).join("\n");
+    openWhatsApp(`Namaste! Help me choose between these sarees from Padmaja Saree Mandir:\n\n${lines}`);
+  });
+  closeDrawer();
+  compareBackdrop.hidden = false;
+  compareModal.hidden = false;
+  syncBodyScrollLock();
+}
+
+function closeCompareModal() {
+  if (!compareModal) return;
+  compareBackdrop.hidden = true;
+  compareModal.hidden = true;
+  syncBodyScrollLock();
+}
+
+document.getElementById("compareShortlistBtn")?.addEventListener("click", openCompareModal);
+document.getElementById("closeCompareBtn")?.addEventListener("click", closeCompareModal);
+compareBackdrop?.addEventListener("click", closeCompareModal);
+
+// Quick Fill (Auto-SKU & Description Starter for 45-second listing)
+document.getElementById("quickFillSareeBtn")?.addEventListener("click", () => {
+  const weave = document.getElementById("sareeWeave").value;
+  const occ = document.getElementById("sareeOccasion").value;
+  const prefix = weave.slice(0, 3).toUpperCase();
+  const nextNum = String(state.sarees.length + 1).padStart(3, "0");
+  document.getElementById("sareeSku").value = `PSM-${prefix}-${nextNum}`;
+  if (!document.getElementById("sareeRegion").value.trim()) {
+    const regionMap = { Kanchipuram: "Tamil Nadu", Banarasi: "Uttar Pradesh", Pochampally: "Telangana", Gadwal: "Telangana", Chanderi: "Madhya Pradesh", Organza: "Jaipur, Rajasthan" };
+    document.getElementById("sareeRegion").value = regionMap[weave] || "India";
+  }
+  if (!document.getElementById("sareeDesc").value.trim()) {
+    document.getElementById("sareeDesc").value = `Hand-picked pure ${weave} silk saree curated personally by Padmaja for ${occ.toLowerCase()} celebrations. Features refined zari border and matching unstitched blouse piece.`;
+  }
+  showToast(`Auto-filled SKU PSM-${prefix}-${nextNum}`);
+});
+
+// Prefill saved delivery address when opening checkout
+const savedAddr = loadFromStorage(CONFIG.storageKeys.savedAddr, null);
+if (savedAddr && typeof savedAddr === "object") {
+  if (document.getElementById("custName")) document.getElementById("custName").value = savedAddr.name || "";
+  if (document.getElementById("custPhone")) document.getElementById("custPhone").value = savedAddr.phone || "";
+  if (document.getElementById("custEmail")) document.getElementById("custEmail").value = savedAddr.email || "";
+  if (document.getElementById("custAddress")) document.getElementById("custAddress").value = savedAddr.address || "";
+}
+
+// Gentle English / తెలుగు / हिन्दी Greeting & Section Switcher
+const LANG_LIST = ["en", "te", "hi"];
+const LANG_COPY = {
+  en: {
+    btn: "EN",
+    ann: "ESTD. 1996 • 30 YEARS OF HAND-PICKED INDIAN HERITAGE • NO-COST EMI & WORLDWIDE INSURED SHIPPING • LIVE WHATSAPP VIDEO DRAPES",
+    eyebrow: "ESTD. 1996 • HOME STUDIO IN HYDERABAD",
+    cta1: "Explore the Curated Edit →",
+    cta2: "Book Live Video Drape",
+    occTitle: "Choose by Occasion",
+    colTitle: "Curated Single Masterpieces",
+    fab: "Ask Padmaja",
+  },
+  te: {
+    btn: "తెలుగు",
+    ann: "స్థాపన 1996 • 30 ఏళ్ల చేనేత పట్టు వారసత్వం • నో-కాస్ట్ EMI & ప్రపంచవ్యాప్త డెలివరీ • లైవ్ వాట్సాప్ వీడియో డ్రేప్",
+    eyebrow: "నమస్కారం • 1996 నుండి పద్మజ హోమ్ స్టూడియో",
+    cta1: "చీరలను చూడండి →",
+    cta2: "వీడియో డ్రేప్ బుక్ చేయండి",
+    occTitle: "సందర్భం వారీగా ఎంచుకోండి",
+    colTitle: "పద్మజ ఎంపిక చేసిన పట్టు చీరలు",
+    fab: "పద్మజను అడగండి",
+  },
+  hi: {
+    btn: "हिन्दी",
+    ann: "स्थापना 1996 • 30 वर्षों की हाथ से चुनी रेशमी विरासत • नो-कॉस्ट EMI एवं विश्वव्यापी डिलीवरी • लाइव व्हाट्सऐप वीडियो ड्रेप",
+    eyebrow: "नमस्ते • 1996 से पद्मजा होम स्टूडियो",
+    cta1: "संकलन देखें →",
+    cta2: "वीडियो ड्रेप बुक करें",
+    occTitle: "अवसर के अनुसार चुनें",
+    colTitle: "पद्मजा द्वारा चुनी गई साड़ियाँ",
+    fab: "पद्मजा से पूछें",
+  },
+};
+let currentLang = loadFromStorage(CONFIG.storageKeys.lang, "en");
+if (!LANG_LIST.includes(currentLang)) currentLang = "en";
+
+function applyLanguage(lang) {
+  currentLang = LANG_LIST.includes(lang) ? lang : "en";
+  const c = LANG_COPY[currentLang];
+  const btn = document.getElementById("langToggleBtn");
+  if (btn) btn.textContent = c.btn;
+  const ann = document.querySelector(".announcement-bar p");
+  if (ann) ann.textContent = c.ann;
+  const ey = document.querySelector("#heroSection .eyebrow-pill");
+  if (ey) ey.textContent = c.eyebrow;
+  const cta1 = document.querySelector("#heroSection .hero-cta-group .btn-primary");
+  if (cta1) cta1.textContent = c.cta1;
+  const cta2 = document.querySelector("#heroSection .hero-cta-group .btn-outline");
+  if (cta2) cta2.textContent = c.cta2;
+  const occT = document.querySelector("#occasions .section-title");
+  if (occT) occT.textContent = c.occTitle;
+  const colT = document.querySelector("#collections .section-title");
+  if (colT) colT.textContent = c.colTitle;
+  const fab = document.getElementById("conciergeToggleBtn");
+  if (fab) fab.textContent = c.fab;
+}
+
+document.getElementById("langToggleBtn")?.addEventListener("click", () => {
+  const next = LANG_LIST[(LANG_LIST.indexOf(currentLang) + 1) % LANG_LIST.length];
+  applyLanguage(next);
+  saveToStorage(CONFIG.storageKeys.lang, next);
+  showToast(next === "en" ? "Language: English" : next === "te" ? "భాష: తెలుగు" : "भाषा: हिन्दी");
+});
+
 document.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
     e.preventDefault();
@@ -2533,6 +2808,7 @@ document.addEventListener("keydown", (e) => {
   }
   if (e.key === "Escape") {
     if (zoomModal && !zoomModal.hidden) return closeZoomModal();
+    if (compareModal && !compareModal.hidden) return closeCompareModal();
     if (!cmdModal.hidden) closeCmdPalette();
     if (!authModal.hidden) closeAuthModal();
     if (!qvModal.hidden) closeQuickView();
@@ -2550,12 +2826,14 @@ document.addEventListener("keydown", (e) => {
 
 document.getElementById("currentYear").textContent = new Date().getFullYear();
 applyTextSize(currentTextSize);
+applyLanguage(currentLang);
 pruneUnavailableCartAndWishlist();
 updateCurrencyUI();
 syncWeaveChips();
 syncColorChips();
 updateCounters();
 renderStorefront(false);
+renderRecentlyViewed();
 initSilkReveal();
 initTrustCountUp();
 if (window.PSMBusiness) {

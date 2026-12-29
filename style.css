@@ -3361,6 +3361,184 @@ html[data-text-size="xlarge"] {
   }
 }
 
+/* Sprint 1: Recently Viewed, Multi-Item Bill Builder, Compare & Blouse Options */
+.recent-strip {
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--gold-42);
+}
+
+.recent-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.9rem;
+}
+
+.recent-head h3 {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+}
+
+.recent-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 0.85rem;
+}
+
+.recent-card {
+  border: 1px solid var(--gold-42);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background-color: var(--ivory);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+}
+
+.recent-card img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.recent-card > div {
+  padding: 0.6rem 0.7rem;
+  font-size: 0.82rem;
+}
+
+.recent-card strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  line-height: 1.2;
+}
+
+.compare-dialog {
+  width: min(920px, 95%);
+}
+
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  min-width: 520px;
+}
+
+.compare-table th,
+.compare-table td {
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid var(--gold-22);
+  text-align: left;
+  vertical-align: top;
+}
+
+.compare-table img {
+  width: 130px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--gold-42);
+}
+
+.qv-thumbs {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.qv-thumb-btn {
+  width: 68px;
+  padding: 0;
+  border: 2px solid var(--gold-22);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.qv-thumb-btn.active {
+  border-color: var(--crimson);
+}
+
+.qv-thumb-btn img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+}
+
+.qv-note-box {
+  padding: 0.6rem 0.8rem;
+  border-left: 2px solid var(--gold);
+  background-color: var(--gold-10);
+  font-size: 0.82rem;
+  color: var(--crimson);
+  margin-bottom: 0.9rem;
+}
+
+.qv-pair-row {
+  margin-top: 1.15rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--gold-22);
+}
+
+.qv-pair-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem;
+  margin-top: 0.55rem;
+}
+
+.qv-pair-card {
+  border: 1px solid var(--gold-22);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  text-align: left;
+  background: var(--ivory);
+}
+
+.qv-pair-card img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.qv-pair-card div {
+  padding: 0.4rem 0.5rem;
+  font-size: 0.78rem;
+}
+
+.blouse-method-box {
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--gold-42);
+  border-radius: var(--radius-sm);
+  background-color: var(--ivory);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.bill-lines-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.bill-line-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1.2fr 56px 90px 38px;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+@media (max-width: 640px) {
+  .bill-line-row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .qv-pair-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ==========================================================================
    ACCESSIBILITY: RESPECT PREFERS-REDUCED-MOTION
    ========================================================================== */
