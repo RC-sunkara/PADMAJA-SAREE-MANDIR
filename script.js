@@ -8,7 +8,7 @@ const CONFIG = {
   paymentLinkUrl: "https://razorpay.me/@padmajasareemandir",
   demoSellerPin: "1996", // Founding year PIN (Production: replace with Supabase Magic Link / OTP)
   storageKeys: {
-    sarees: "psm_sarees_v3",
+    sarees: "psm_sarees_v4",
     cart: "psm_cart_v3",
     wishlist: "psm_wishlist_v3",
     currency: "psm_currency_v3",
@@ -30,8 +30,8 @@ const INITIAL_SAREES = [
     description:
       "Handwoven three-ply pure mulberry silk with traditional temple zari border, grand bridal pallu, and matching crimson blouse.",
     care: "Dry clean only. Store wrapped in unbleached muslin cloth; refold every 3 months.",
-    mainPhoto: "",
-    modelPhoto: "",
+    mainPhoto: "images/kanchipuram.jpg",
+    modelPhoto: "images/hero-saree.jpg",
     modelPoseLabel: "Studio Editorial",
     createdAt: 1735400000006,
   },
@@ -48,7 +48,7 @@ const INITIAL_SAREES = [
     description:
       "Intricate antique gold kadwa jaal woven across luminous sindoor-crimson katan silk—hand-selected from fifth-generation Varanasi weavers.",
     care: "Dry clean only. Avoid direct perfume spray on metallic zari threads.",
-    mainPhoto: "",
+    mainPhoto: "images/banarasi.jpg",
     modelPhoto: "",
     modelPoseLabel: "Bridal Palace",
     createdAt: 1735400000005,
@@ -66,7 +66,7 @@ const INITIAL_SAREES = [
     description:
       "Precision resist-dyed geometric double ikat patterns framed by an authentic burnished zari border. Feather-light for all-day celebrations.",
     care: "Dry clean recommended. Steam iron on low silk setting from the reverse side.",
-    mainPhoto: "",
+    mainPhoto: "images/pochampally.jpg",
     modelPhoto: "",
     modelPoseLabel: "Festive Warm Light",
     createdAt: 1735400000004,
@@ -84,7 +84,7 @@ const INITIAL_SAREES = [
     description:
       "Signature interlocked kuttu craftsmanship pairing a fluid ceremonial crimson drape with an antique gold temple border.",
     care: "Dry clean only. Air in shade for 20 minutes after wearing before folding.",
-    mainPhoto: "",
+    mainPhoto: "images/gadwal.jpg",
     modelPhoto: "",
     modelPoseLabel: "Studio Editorial",
     createdAt: 1735400000003,
@@ -102,7 +102,7 @@ const INITIAL_SAREES = [
     description:
       "Gossamer-light Chanderi silk tissue infused with subtle golden ashrafi motifs—curated for graceful modern evening receptions.",
     care: "Gentle dry clean only. Store folded in soft cotton muslin.",
-    mainPhoto: "",
+    mainPhoto: "images/chanderi.jpg",
     modelPhoto: "",
     modelPoseLabel: "Festive Warm Light",
     createdAt: 1735400000002,
@@ -120,7 +120,7 @@ const INITIAL_SAREES = [
     description:
       "Sheer pure mulberry organza finished with delicate gold dabka zardozi scallops. Tap Request Similar Weave to ask Padmaja to source one for you.",
     care: "Professional dry clean only. Store flat in acid-free tissue.",
-    mainPhoto: "",
+    mainPhoto: "images/organza.jpg",
     modelPhoto: "",
     modelPoseLabel: "Studio Editorial",
     createdAt: 1735400000001,
@@ -402,6 +402,7 @@ function buildSareeVisualHTML(saree, viewMode = "flat") {
 const productGrid = document.getElementById("productGrid");
 const searchInput = document.getElementById("searchInput");
 const weaveFilter = document.getElementById("weaveFilter");
+const weaveChipBar = document.getElementById("weaveChipBar");
 const occasionFilter = document.getElementById("occasionFilter");
 const priceFilter = document.getElementById("priceFilter");
 const sortSelect = document.getElementById("sortSelect");
@@ -549,6 +550,16 @@ function renderStorefront(withSkeleton = false) {
   productGrid.innerHTML = cardsHtml.join("");
 }
 
+function syncWeaveChips() {
+  if (!weaveChipBar) return;
+  const activeWeave = weaveFilter.value;
+  weaveChipBar.querySelectorAll("[data-weave-chip]").forEach((chip) => {
+    const isActive = chip.dataset.weaveChip === activeWeave;
+    chip.classList.toggle("active", isActive);
+    chip.setAttribute("aria-pressed", String(isActive));
+  });
+}
+
 function resetStoreFilters() {
   searchInput.value = "";
   weaveFilter.value = "all";
@@ -556,10 +567,25 @@ function resetStoreFilters() {
   priceFilter.value = "all";
   sortSelect.value = "featured";
   inStockOnly.checked = false;
+  syncWeaveChips();
   renderStorefront(true);
 }
 
-[weaveFilter, occasionFilter, priceFilter, sortSelect, inStockOnly].forEach((el) =>
+if (weaveChipBar) {
+  weaveChipBar.addEventListener("click", (e) => {
+    const chip = e.target.closest("[data-weave-chip]");
+    if (!chip) return;
+    weaveFilter.value = chip.dataset.weaveChip;
+    syncWeaveChips();
+    renderStorefront(true);
+  });
+}
+
+weaveFilter.addEventListener("change", () => {
+  syncWeaveChips();
+  renderStorefront(true);
+});
+[occasionFilter, priceFilter, sortSelect, inStockOnly].forEach((el) =>
   el.addEventListener("change", () => renderStorefront(true))
 );
 searchInput.addEventListener("input", () => renderStorefront(false));
@@ -1940,7 +1966,11 @@ async function generateAIModelImage({ sourceImage, saree, poseStyle }) {
   ctx.textAlign = "left";
   ctx.fillText(`AI STUDIO PREVIEW • ${poseStyle.toUpperCase()}`, 56, 480);
 
-  return canvas.toDataURL("image/jpeg", 0.85);
+  try {
+    return canvas.toDataURL("image/jpeg", 0.85);
+  } catch {
+    throw new Error("Canvas export blocked (open via localhost or HTTPS).");
+  }
 }
 
 generateAiBtn.addEventListener("click", async () => {
@@ -2021,6 +2051,7 @@ document.addEventListener("keydown", (e) => {
 document.getElementById("currentYear").textContent = new Date().getFullYear();
 pruneUnavailableCartAndWishlist();
 updateCurrencyUI();
+syncWeaveChips();
 updateCounters();
 renderStorefront(false);
 initSilkReveal();

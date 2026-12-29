@@ -17,6 +17,8 @@
     content="Explore single-piece Kanchipuram, Banarasi &amp; Handloom silk sarees personally curated from weavers across India. Book a complimentary WhatsApp video drape."
   />
   <meta property="og:site_name" content="Padmaja Saree Mandir" />
+  <meta property="og:url" content="https://rc-sunkara.github.io/PADMAJA-SAREE-MANDIR/" />
+  <meta property="og:image" content="https://rc-sunkara.github.io/PADMAJA-SAREE-MANDIR/images/hero-saree.jpg" />
   <meta name="theme-color" content="#6E0D19" />
 
   <!-- Google Fonts: Cormorant Garamond (Editorial Luxury Serif) + Plus Jakarta Sans (Crisp UI) -->
@@ -149,21 +151,11 @@
 
         <div class="hero-visual silk-reveal" data-delay="120">
           <div class="hero-frame" id="parallaxFrame">
-            <!-- Swap with <img src="images/hero-saree.jpg" alt="Signature Crimson and Gold Kanchipuram Silk Saree" class="saree-real-img hero-real-img" /> -->
-            <div
-              class="silk-art mode-model hero-silk-art"
-              role="img"
-              aria-label="Signature Royal Crimson and Antique Gold Kanchipuram Silk Saree editorial showcase"
-            >
-              <div class="zari-strip top"></div>
-              <span class="silk-art-badge">SIGNATURE ARCHIVE &bull; 1996–2026</span>
-              <div class="silk-art-center">
-                <span class="art-monogram">PSM</span>
-                <strong>Royal Crimson &amp; Pure Zari</strong>
-                <small>Drop your real hero photo at <code>images/hero-saree.jpg</code></small>
-              </div>
-              <div class="zari-strip bottom"></div>
-            </div>
+            <img
+              src="images/hero-saree.jpg"
+              alt="Signature Royal Crimson and Antique Gold Kanchipuram bridal silk saree draped in a sunlit heritage courtyard"
+              class="saree-real-img hero-real-img"
+            />
             <div class="floating-caption">
               <span>CURATOR’S SPOTLIGHT</span>
               <strong>Kanchipuram Bridal Zari</strong>
@@ -218,6 +210,38 @@
           <p class="section-desc">
             Swap between <strong>Flat-Lay</strong> and <strong>Model Pose</strong> views, compare prices in INR or USD, check No-Cost EMI, or share any saree straight to family WhatsApp groups.
           </p>
+        </div>
+
+        <!-- Visual Weave Filter Strip (synced with #weaveFilter dropdown) -->
+        <div class="weave-chip-bar silk-reveal" id="weaveChipBar" role="group" aria-label="Filter sarees by weave">
+          <button type="button" class="weave-chip active" data-weave-chip="all" aria-pressed="true">
+            <span class="weave-chip-thumb weave-chip-all" aria-hidden="true">ALL</span>
+            <span>All Weaves</span>
+          </button>
+          <button type="button" class="weave-chip" data-weave-chip="Kanchipuram" aria-pressed="false">
+            <img src="images/kanchipuram.jpg" alt="" class="weave-chip-thumb" loading="lazy" />
+            <span>Kanchipuram</span>
+          </button>
+          <button type="button" class="weave-chip" data-weave-chip="Banarasi" aria-pressed="false">
+            <img src="images/banarasi.jpg" alt="" class="weave-chip-thumb" loading="lazy" />
+            <span>Banarasi</span>
+          </button>
+          <button type="button" class="weave-chip" data-weave-chip="Pochampally" aria-pressed="false">
+            <img src="images/pochampally.jpg" alt="" class="weave-chip-thumb" loading="lazy" />
+            <span>Pochampally</span>
+          </button>
+          <button type="button" class="weave-chip" data-weave-chip="Gadwal" aria-pressed="false">
+            <img src="images/gadwal.jpg" alt="" class="weave-chip-thumb" loading="lazy" />
+            <span>Gadwal</span>
+          </button>
+          <button type="button" class="weave-chip" data-weave-chip="Chanderi" aria-pressed="false">
+            <img src="images/chanderi.jpg" alt="" class="weave-chip-thumb" loading="lazy" />
+            <span>Chanderi</span>
+          </button>
+          <button type="button" class="weave-chip" data-weave-chip="Organza" aria-pressed="false">
+            <img src="images/organza.jpg" alt="" class="weave-chip-thumb" loading="lazy" />
+            <span>Organza</span>
+          </button>
         </div>
 
         <!-- Search, Filter & Sort Toolbar -->
@@ -288,21 +312,12 @@
     <section class="section heritage-section" id="heritage">
       <div class="container heritage-grid">
         <div class="heritage-media silk-reveal">
-          <!-- Swap with <img src="images/padmaja-portrait.jpg" alt="Padmaja curating handloom sarees" class="saree-real-img" /> -->
-          <div
-            class="silk-art mode-flat portrait-silk-art"
-            role="img"
-            aria-label="Portrait showcase of Padmaja curating handloom silk sarees"
-          >
-            <div class="zari-strip top"></div>
-            <span class="silk-art-badge">FOUNDER &amp; CURATOR</span>
-            <div class="silk-art-center">
-              <span class="art-monogram">30 YRS</span>
-              <strong>Padmaja’s Home Studio</strong>
-              <small>Swap with <code>images/padmaja-portrait.jpg</code></small>
-            </div>
-            <div class="zari-strip bottom"></div>
-          </div>
+          <img
+            src="images/padmaja-portrait.jpg"
+            alt="Hands with gold bangles inspecting a folded crimson and antique gold Kanchipuram silk saree in Padmaja’s home studio"
+            class="saree-real-img portrait-real-img"
+            loading="lazy"
+          />
         </div>
 
         <div class="heritage-content silk-reveal" data-delay="120">

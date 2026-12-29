@@ -644,6 +644,87 @@ main section[id] {
   border-radius: calc(var(--radius-md) - 4px);
 }
 
+.hero-real-img {
+  aspect-ratio: 4 / 5;
+  max-height: 520px;
+  object-position: center top;
+}
+
+.portrait-real-img {
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--gold-42);
+  box-shadow: var(--shadow-silk);
+}
+
+/* Visual Weave Filter Chips */
+.weave-chip-bar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-bottom: 1.15rem;
+}
+
+.weave-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.42rem;
+  min-height: 44px;
+  padding: 0.48rem 0.4rem 0.56rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--gold-42);
+  background-color: var(--ivory);
+  color: var(--crimson);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-align: center;
+  transition: transform 0.35s var(--ease-silk), border-color 0.25s ease,
+    background-color 0.25s ease, color 0.25s ease, box-shadow 0.35s var(--ease-silk);
+}
+
+.weave-chip-thumb {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--gold-22);
+}
+
+.weave-chip-all {
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  background: linear-gradient(135deg, var(--gold-10), var(--gold-22));
+  color: var(--crimson);
+}
+
+.weave-chip.active {
+  background-color: var(--crimson);
+  color: var(--ivory);
+  border-color: var(--crimson);
+  box-shadow: 0 10px 22px -12px var(--crimson-78);
+}
+
+.weave-chip.active .weave-chip-thumb {
+  border-color: var(--gold);
+}
+
+.weave-chip.active .weave-chip-all {
+  background: linear-gradient(135deg, var(--crimson-88), var(--gold-75));
+  color: var(--ivory);
+}
+
+@media (hover: hover) {
+  .weave-chip:hover:not(.active) {
+    transform: translateY(-2px);
+    border-color: var(--crimson);
+    background-color: var(--gold-10);
+  }
+}
+
 /* ==========================================================================
    TRUST BAR
    ========================================================================== */
@@ -2020,6 +2101,16 @@ main section[id] {
    RESPONSIVE BREAKPOINTS (320px TO 2560px+)
    ========================================================================== */
 @media (max-width: 1024px) {
+  .weave-chip-bar {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding-bottom: 0.35rem;
+  }
+  .weave-chip {
+    flex: 0 0 112px;
+    scroll-snap-align: start;
+  }
   .toolbar-row {
     grid-template-columns: repeat(2, 1fr);
   }
