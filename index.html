@@ -2,20 +2,24 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Padmaja Saree Mandir — Hand-Picked Indian Silk Heritage Since 1996</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Padmaja Saree Mandir | 30 Years of Hand-Picked Indian Silk Heritage</title>
   <meta
     name="description"
-    content="Discover 30 years of hand-picked Indian silk sarees curated by Padmaja. Browse Kanchipuram, Banarasi, Pochampally, Gadwal, Chanderi & Organza weaves with transparent pricing, No-Cost EMI, insured global shipping, and live WhatsApp video drapes."
+    content="Personally curated Indian silk sarees by Padmaja since 1996. Authentic Kanchipuram, Banarasi, Pochampally, Gadwal, and Chanderi heirlooms with live WhatsApp video drapes, No-Cost EMI, and worldwide insured delivery."
   />
-  <meta property="og:title" content="Padmaja Saree Mandir — Hand-Picked Heritage Since 1996" />
+
+  <!-- OpenGraph / WhatsApp Rich Link Preview Tags -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Padmaja Saree Mandir — 30 Years of Hand-Picked Indian Heritage" />
   <meta
     property="og:description"
-    content="Luxury Indian silk sarees curated personally from weavers across India. Shop locally or globally with UPI, Cards, EMI, and live video drape styling."
+    content="Explore single-piece Kanchipuram, Banarasi &amp; Handloom silk sarees personally curated from weavers across India. Book a complimentary WhatsApp video drape."
   />
-  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Padmaja Saree Mandir" />
+  <meta name="theme-color" content="#6E0D19" />
 
-  <!-- Google Fonts: Cormorant Garamond (Display Serif) + Plus Jakarta Sans (Body) -->
+  <!-- Google Fonts: Cormorant Garamond (Editorial Luxury Serif) + Plus Jakarta Sans (Crisp UI) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -26,271 +30,289 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- TOP ANNOUNCEMENT BAR -->
-  <div class="announcement-bar" role="region" aria-label="Store announcements">
-    30 YEARS OF HAND-PICKED HERITAGE &bull; INSURED LOCAL &amp; GLOBAL SHIPPING &bull; NO-COST EMI &amp; LIVE WHATSAPP VIDEO DRAPE
+  <!-- Skip Link for Keyboard / Screen-Reader Accessibility -->
+  <a href="#storefrontView" class="skip-link">Skip to main content</a>
+
+  <!-- =======================================================================
+       TOP ANNOUNCEMENT BAR (30% Secondary Crimson + 60% Ivory Text + Gold Edge)
+       ======================================================================= -->
+  <div class="announcement-bar" role="region" aria-label="Brand highlights">
+    <p>
+      ESTD. 1996 &bull; 30 YEARS OF HAND-PICKED INDIAN HERITAGE &bull; NO-COST EMI &amp; WORLDWIDE INSURED SHIPPING &bull; LIVE WHATSAPP VIDEO DRAPES
+    </p>
   </div>
 
-  <!-- STICKY NAVIGATION HEADER -->
-  <header class="site-header">
+  <!-- =======================================================================
+       STICKY CRYSTAL-GLASS NAVBAR
+       ======================================================================= -->
+  <header class="site-header" id="top">
     <div class="container nav-inner">
       <a href="#top" class="brand-logo" id="brandHomeLink" aria-label="Padmaja Saree Mandir Home">
         <span class="brand-name">PADMAJA</span>
-        <span class="brand-sub">SAREE MANDIR &bull; EST. 1996</span>
+        <span class="brand-sub">SAREE MANDIR &bull; ESTD. 1996</span>
       </a>
 
-      <nav class="nav-links" aria-label="Primary navigation">
+      <nav class="nav-links" aria-label="Primary Navigation">
         <a href="#collections">Collections</a>
-        <a href="#heritage">Our 30-Year Story</a>
+        <a href="#heritage">30-Year Story</a>
         <a href="#reviews">Patrons</a>
+        <a href="#faq">FAQ</a>
         <a href="#video-drape">Video Drape</a>
       </nav>
 
       <div class="nav-actions">
         <button
           type="button"
+          class="btn btn-outline btn-xs cmd-trigger"
+          id="openCmdPaletteBtn"
+          aria-label="Open quick search command palette"
+          title="Quick Search (Ctrl+K)"
+        >
+          Search <kbd>Ctrl K</kbd>
+        </button>
+
+        <button
+          type="button"
           class="btn btn-outline btn-xs"
           id="currencyToggleBtn"
-          aria-label="Toggle currency between INR and USD"
+          aria-label="Switch currency between INR and USD"
         >
           ₹ INR
         </button>
 
         <button
           type="button"
-          class="btn btn-outline btn-xs"
-          id="toggleSellerBtn"
-          aria-pressed="false"
+          class="btn btn-outline btn-xs hide-mobile"
+          id="openWishlistBtn"
+          aria-label="Open saved wishlist"
         >
-          Seller Studio
+          Saved (<span id="wishlistCount">0</span>)
         </button>
 
         <button
           type="button"
-          class="btn btn-outline btn-xs"
-          id="openWishlistBtn"
-          aria-label="Open saved wishlist"
+          class="btn btn-outline btn-xs hide-mobile"
+          id="openCartBtn"
+          aria-label="Open shopping bag"
+          aria-controls="cartDrawer"
+          aria-expanded="false"
         >
-          &#9825; <span id="wishlistCount">0</span>
+          Bag (<span id="cartCount">0</span>)
         </button>
 
         <button
           type="button"
           class="btn btn-primary btn-xs zari-shimmer"
-          id="openCartBtn"
-          aria-controls="cartDrawer"
-          aria-expanded="false"
+          id="toggleSellerBtn"
+          aria-pressed="false"
         >
-          <span>Bag (<span id="cartCount">0</span>)</span>
+          Seller Studio
         </button>
       </div>
     </div>
   </header>
 
-  <!-- =====================================================================
-       CUSTOMER STOREFRONT VIEW
-       ===================================================================== -->
+  <!-- =======================================================================
+       VIEW 1: 360-DEGREE LUXURY CUSTOMER STOREFRONT
+       ======================================================================= -->
   <main id="storefrontView">
-    <!-- HERO SECTION + AMBIENT SILK GLOW & PARALLAX -->
+    <!-- HERO SECTION (Minimalism + Auroramorphism Silk Glow + Parallax Depth) -->
     <section class="hero" id="heroSection">
       <div class="silk-ambient-layer" aria-hidden="true"></div>
 
-      <div class="container hero-grid" id="top">
-        <div class="hero-copy silk-reveal">
-          <span class="eyebrow-pill">EST. 1996 &bull; HOME-CURATED LUXURY</span>
+      <div class="container hero-grid">
+        <div class="hero-content silk-reveal">
+          <span class="eyebrow-pill">01 / THREE DECADES OF HAND-PICKED CURATION</span>
           <h1 class="hero-title">
-            30 Years of Hand-Picked Indian Silk,
-            <em>Curated for Today.</em>
+            30 Years of Hand-Picked Indian Heritage.
+            <em>Curated Personally by Padmaja.</em>
           </h1>
           <p class="hero-subtitle">
-            For three decades, Padmaja has personally travelled to master weavers across India to select luminous, authentic silk sarees—bringing timeless heirloom craft directly from her home studio to local and global patrons.
+            Directly sourced from India’s master weaving clusters from our home studio since 1996. Pure mulberry silk, verified zari craftsmanship, transparent INR &amp; USD pricing, and one-on-one live video drapes for local and global families.
           </p>
 
           <div class="hero-cta-group">
-            <a href="#collections" class="btn btn-primary zari-shimmer">
-              Explore Curated Edit &rarr;
+            <a href="#collections" class="btn btn-primary zari-shimmer magnetic-btn">
+              Explore the Curated Edit →
             </a>
-            <a href="#video-drape" class="btn btn-outline">
+            <a href="#video-drape" class="btn btn-outline magnetic-btn">
               Book Live Video Drape
             </a>
           </div>
 
           <div class="hero-micro-proof">
-            <span>&#10022; Pure Mulberry &amp; Zari</span>
-            <span>&#10022; Only Hand-Picked Pieces</span>
-            <span>&#10022; 3 &amp; 6 Mo No-Cost EMI</span>
+            <span>✓ Authentic Handloom &amp; Pure Silk</span>
+            <span>✓ Single-Piece Home Curation</span>
+            <span>✓ No-Cost EMI &amp; Global Delivery</span>
           </div>
         </div>
 
         <div class="hero-visual silk-reveal" data-delay="120">
           <div class="hero-frame" id="parallaxFrame">
-            <div class="silk-art hero-silk-art mode-model">
+            <!-- Swap with <img src="images/hero-saree.jpg" alt="Signature Crimson and Gold Kanchipuram Silk Saree" class="saree-real-img hero-real-img" /> -->
+            <div
+              class="silk-art mode-model hero-silk-art"
+              role="img"
+              aria-label="Signature Royal Crimson and Antique Gold Kanchipuram Silk Saree editorial showcase"
+            >
               <div class="zari-strip top"></div>
-              <div class="silk-art-badge">SIGNATURE EDIT &bull; BRIDAL &amp; FESTIVE</div>
+              <span class="silk-art-badge">SIGNATURE ARCHIVE &bull; 1996–2026</span>
               <div class="silk-art-center">
                 <span class="art-monogram">PSM</span>
-                <strong>Royal Crimson &amp; Zari Gold</strong>
-                <small>Kanchipuram &bull; Banarasi &bull; Gadwal &bull; Pochampally</small>
+                <strong>Royal Crimson &amp; Pure Zari</strong>
+                <small>Drop your real hero photo at <code>images/hero-saree.jpg</code></small>
               </div>
               <div class="zari-strip bottom"></div>
             </div>
             <div class="floating-caption">
-              <span>CURATOR’S SEAL</span>
-              <strong>Since 1996</strong>
+              <span>CURATOR’S SPOTLIGHT</span>
+              <strong>Kanchipuram Bridal Zari</strong>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- TRUST BAR -->
-    <section class="trust-bar" aria-label="Brand assurances">
+    <!-- TRUST BAR (Animated Number Count-Up on Scroll) -->
+    <section class="trust-bar" id="trustBar" aria-label="Padmaja Saree Mandir legacy highlights">
       <div class="container trust-grid">
-        <div class="trust-item">
-          <span class="trust-num">30</span>
+        <div class="trust-item silk-reveal">
+          <span class="trust-num" data-count-target="30" data-count-suffix="+">30+</span>
           <div>
-            <strong>Years of Legacy</strong>
-            <p>Trusted home studio since 1996</p>
+            <strong>Years of Trust</strong>
+            <p>Home-curated by Padmaja since 1996</p>
           </div>
         </div>
-        <div class="trust-item">
-          <span class="trust-num">6+</span>
+        <div class="trust-item silk-reveal" data-delay="70">
+          <span class="trust-num" data-count-target="12" data-count-suffix="+">12+</span>
           <div>
             <strong>Weaving Clusters</strong>
-            <p>Hand-picked across India</p>
+            <p>Hand-picked across India’s heritage looms</p>
           </div>
         </div>
-        <div class="trust-item">
-          <span class="trust-num">0%</span>
+        <div class="trust-item silk-reveal" data-delay="140">
+          <span class="trust-num" data-count-target="100" data-count-suffix="%">100%</span>
           <div>
-            <strong>No-Cost EMI</strong>
-            <p>3 &amp; 6 month flexible plans</p>
+            <strong>Authentic Weaves</strong>
+            <p>Personally inspected for silk &amp; zari purity</p>
           </div>
         </div>
-        <div class="trust-item">
-          <span class="trust-num">&#10022;</span>
+        <div class="trust-item silk-reveal" data-delay="210">
+          <span class="trust-num">Global</span>
           <div>
-            <strong>Global Delivery</strong>
-            <p>Insured India &amp; worldwide</p>
+            <strong>Local to Worldwide</strong>
+            <p>Insured doorstep shipping &amp; live video drape</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- CURATED COLLECTIONS & FILTERABLE CATALOG -->
-    <section class="section" id="collections">
+    <!-- CURATED COLLECTIONS (Bento Modular Grid + Live Search/Filter/Sort) -->
+    <section class="section collections-section" id="collections">
       <div class="container">
         <div class="section-header silk-reveal">
           <div>
-            <span class="section-kicker">01 / CURATED SHOWROOM</span>
-            <h2 class="section-title">Signature Silk Collections</h2>
+            <span class="section-kicker">02 / THE HAND-PICKED EDIT</span>
+            <h2 class="section-title">Curated Single Masterpieces</h2>
           </div>
           <p class="section-desc">
-            Every saree is individually inspected for silk weight, pallu finish, and authentic zari tone. Toggle <strong>Flat-Lay</strong> or <strong>Model Pose</strong> on any card to preview the drape.
+            Swap between <strong>Flat-Lay</strong> and <strong>Model Pose</strong> views, compare prices in INR or USD, check No-Cost EMI, or share any saree straight to family WhatsApp groups.
           </p>
         </div>
 
         <!-- Search, Filter & Sort Toolbar -->
-        <div class="catalog-toolbar silk-reveal" role="region" aria-label="Filter sarees">
+        <div class="catalog-toolbar silk-reveal">
           <div class="toolbar-row">
             <div class="search-field">
               <label for="searchInput" class="sr-only">Search sarees</label>
               <input
                 type="search"
                 id="searchInput"
-                placeholder="Search weave, SKU, color, region..."
+                placeholder="Search by weave, name, SKU, or occasion..."
+                autocomplete="off"
               />
             </div>
 
-            <div>
-              <label for="weaveFilter" class="sr-only">Filter by weave</label>
-              <select id="weaveFilter">
-                <option value="all">All Weaves</option>
-                <option value="Kanchipuram">Kanchipuram</option>
-                <option value="Banarasi">Banarasi</option>
-                <option value="Pochampally">Pochampally</option>
-                <option value="Gadwal">Gadwal</option>
-                <option value="Chanderi">Chanderi</option>
-                <option value="Organza">Organza</option>
-              </select>
-            </div>
+            <select id="weaveFilter" aria-label="Filter by weave">
+              <option value="all">All Weaves</option>
+              <option value="Kanchipuram">Kanchipuram</option>
+              <option value="Banarasi">Banarasi</option>
+              <option value="Pochampally">Pochampally</option>
+              <option value="Gadwal">Gadwal</option>
+              <option value="Chanderi">Chanderi</option>
+              <option value="Organza">Organza</option>
+            </select>
 
-            <div>
-              <label for="occasionFilter" class="sr-only">Filter by occasion</label>
-              <select id="occasionFilter">
-                <option value="all">All Occasions</option>
-                <option value="Bridal">Bridal</option>
-                <option value="Festive">Festive</option>
-                <option value="Reception">Reception</option>
-                <option value="Heritage">Heritage</option>
-              </select>
-            </div>
+            <select id="occasionFilter" aria-label="Filter by occasion">
+              <option value="all">All Occasions</option>
+              <option value="Bridal">Bridal</option>
+              <option value="Festive">Festive</option>
+              <option value="Reception">Reception</option>
+              <option value="Heritage">Heritage</option>
+            </select>
 
-            <div>
-              <label for="priceFilter" class="sr-only">Filter by price range</label>
-              <select id="priceFilter">
-                <option value="all">All Prices</option>
-                <option value="under25">Under ₹25,000</option>
-                <option value="25to40">₹25,000 – ₹40,000</option>
-                <option value="above40">Above ₹40,000</option>
-              </select>
-            </div>
+            <select id="priceFilter" aria-label="Filter by price">
+              <option value="all">All Prices</option>
+              <option value="under25">Under ₹25,000</option>
+              <option value="25to40">₹25,000 – ₹40,000</option>
+              <option value="above40">Above ₹40,000</option>
+            </select>
 
-            <div>
-              <label for="sortSelect" class="sr-only">Sort sarees</label>
-              <select id="sortSelect">
-                <option value="featured">Sort: Featured</option>
-                <option value="newest">Sort: Newest First</option>
-                <option value="price-asc">Price: Low to High</option>
-                <option value="price-desc">Price: High to Low</option>
-              </select>
-            </div>
+            <select id="sortSelect" aria-label="Sort sarees">
+              <option value="featured">Sort: Padmaja’s Picks</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="newest">Newest Curations</option>
+            </select>
           </div>
 
           <div class="toolbar-meta">
             <label class="checkbox-inline">
               <input type="checkbox" id="inStockOnly" />
-              <span>In-Stock Pieces Only</span>
+              <span>Show In-Stock Only</span>
             </label>
 
             <div class="toolbar-right">
               <span class="results-count" id="resultsCount">Showing 0 sarees</span>
-              <button type="button" class="text-link-sm" id="clearFiltersBtn">
-                Reset Filters
-              </button>
+              <button type="button" class="text-link-sm" id="clearFiltersBtn">Reset Filters</button>
             </div>
           </div>
         </div>
 
-        <!-- Product Grid (populated dynamically by script.js) -->
-        <div class="product-grid" id="productGrid"></div>
+        <!-- Bento Editorial Product Grid (Dynamically rendered + synced with Seller Studio) -->
+        <div class="product-grid" id="productGrid" aria-live="polite"></div>
       </div>
     </section>
 
-    <!-- PADMAJA'S 30-YEAR HERITAGE STORY -->
+    <!-- PADMAJA'S 30-YEAR STORY (Human Trust Anchor) -->
     <section class="section heritage-section" id="heritage">
       <div class="container heritage-grid">
-        <div class="silk-reveal">
-          <div class="silk-art portrait-silk-art mode-flat">
+        <div class="heritage-media silk-reveal">
+          <!-- Swap with <img src="images/padmaja-portrait.jpg" alt="Padmaja curating handloom sarees" class="saree-real-img" /> -->
+          <div
+            class="silk-art mode-flat portrait-silk-art"
+            role="img"
+            aria-label="Portrait showcase of Padmaja curating handloom silk sarees"
+          >
             <div class="zari-strip top"></div>
-            <div class="silk-art-badge">CURATED BY PADMAJA &bull; 1996–PRESENT</div>
+            <span class="silk-art-badge">FOUNDER &amp; CURATOR</span>
             <div class="silk-art-center">
               <span class="art-monogram">30 YRS</span>
-              <strong>Hand-Picked From Master Looms</strong>
-              <small>Personal home-studio warmth meets heirloom quality</small>
+              <strong>Padmaja’s Home Studio</strong>
+              <small>Swap with <code>images/padmaja-portrait.jpg</code></small>
             </div>
             <div class="zari-strip bottom"></div>
           </div>
         </div>
 
-        <div class="heritage-content silk-reveal" data-delay="100">
-          <span class="section-kicker">02 / THE HUMAN ANCHOR</span>
-          <h2 class="section-title">One Family Home, Three Decades of Trust.</h2>
+        <div class="heritage-content silk-reveal" data-delay="120">
+          <span class="section-kicker">03 / THE HUMAN LEGACY</span>
+          <h2 class="section-title">From a Warm Home Studio to Families Across the Globe</h2>
           <p>
-            Unlike mass retail chains that buy by volume, Padmaja built Padmaja Saree Mandir one treasured conversation at a time—sourcing directly from weaving families in Kanchipuram, Varanasi, Gadwal, Pochampally, Chanderi, and Jaipur.
+            For three decades, <strong>Padmaja Saree Mandir</strong> has grown without mass warehouses or loud discounts—built purely on generational trust. Mothers who chose their wedding silks with Padmaja now bring their daughters from across India, the US, the UK, and Australia.
           </p>
           <p>
-            Every saree is held up to natural daylight, checked for real silk fall and balanced zari border work, and chosen only if Padmaja would proudly gift it within her own family.
+            Every saree is hand-picked directly from India’s most respected weaving clusters—checked personally for silk drape, pure zari tone, and timeless design balance before it earns a place in the archive.
           </p>
 
           <div class="milestones">
@@ -300,7 +322,7 @@
             </div>
             <div class="milestone">
               <strong>All-India</strong>
-              <span>Direct artisan weave selection</span>
+              <span>Direct weaver cluster sourcing</span>
             </div>
             <div class="milestone">
               <strong>Worldwide</strong>
@@ -316,7 +338,7 @@
       <div class="container">
         <div class="section-header silk-reveal">
           <div>
-            <span class="section-kicker">03 / GENERATIONAL PROOF</span>
+            <span class="section-kicker">04 / GENERATIONAL PROOF</span>
             <h2 class="section-title">Words from Our Patrons</h2>
           </div>
         </div>
@@ -331,7 +353,7 @@
           </blockquote>
 
           <blockquote class="review-card silk-reveal" data-delay="90">
-            <p>“Every single piece feels curated with an artist’s eye. Transparent pricing, authentic handloom feel, and the EMI option made investing in an heirloom Banarasi effortless.”</p>
+            <p>“Every single piece feels curated with an artist’s eye. Transparent pricing, authentic handloom feel, and the No-Cost EMI option made investing in an heirloom Banarasi effortless.”</p>
             <footer>
               <strong>Meenakshi Rao</strong>
               <span>Hyderabad, India &bull; Patron Since 2004</span>
@@ -349,6 +371,61 @@
       </div>
     </section>
 
+    <!-- INTERACTIVE ACCORDION FAQ -->
+    <section class="section faq-section" id="faq">
+      <div class="container faq-layout">
+        <div class="silk-reveal">
+          <span class="section-kicker">05 / CLARITY &amp; ASSURANCE</span>
+          <h2 class="section-title">Frequently Asked Questions</h2>
+          <p class="section-desc" style="margin-top: 0.75rem;">
+            Everything local and international patrons ask before investing in a hand-picked silk heirloom.
+          </p>
+        </div>
+
+        <div class="faq-list silk-reveal" data-delay="100" id="faqAccordion">
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>How do I verify silk purity and true color before buying online?</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-panel" hidden>
+              <p>Every saree is hand-selected by Padmaja for authentic weave and zari balance. You can book a complimentary 15-minute WhatsApp Video Drape in natural daylight to inspect the exact sheen, fall, and border motif before confirming your order.</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Do you ship internationally (USA, UK, Australia, Canada, UAE)?</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-panel" hidden>
+              <p>Yes. We ship pan-India and worldwide via tracked, insured express couriers (DHL / Blue Dart). Switch prices to USD in the top bar anytime, and receive live dispatch photos on WhatsApp.</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>How do No-Cost EMI and blouse tailoring work?</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-panel" hidden>
+              <p>Eligible cards support 3- and 6-month No-Cost EMI (plus 9- and 12-month standard plans) inside Checkout. Fall &amp; pico finishing and custom blouse stitching can be added via WhatsApp right after ordering.</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>What if a hand-picked saree I love is marked Sold Out?</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-panel" hidden>
+              <p>Because most pieces are single artisan weaves, they sell quickly. Tap <strong>Request Similar Weave</strong> on any sold-out saree—Padmaja will share close matches from her studio or source one on her next weaver visit.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- LIVE VIDEO DRAPE BOOKING CTA -->
     <section class="section cta-section" id="video-drape">
       <div class="container">
@@ -357,17 +434,17 @@
             <span class="eyebrow-pill eyebrow-on-dark">COMPLIMENTARY 1-ON-1 CONCIERGE</span>
             <h2>Book a Live WhatsApp Video Drape with Padmaja</h2>
             <p>
-              Buying a silk heirloom from another city or country? See the natural drape, zari luster in daylight, and hand-picked recommendations live before you order.
+              See the natural silk flow, zari luster in daylight, and personal occasion styling straight from Padmaja’s home studio—wherever you are in the world.
             </p>
           </div>
 
           <form class="drape-form" id="videoDrapeForm">
-            <input type="text" id="drapeName" placeholder="Your Full Name" required aria-label="Your Full Name" />
+            <input type="text" id="drapeName" placeholder="Your Full Name *" required aria-label="Your Full Name" />
             <select id="drapeOccasion" aria-label="Occasion">
               <option value="Bridal Trousseau">Occasion: Bridal Trousseau</option>
               <option value="Festive / Puja">Occasion: Festive / Puja</option>
-              <option value="Wedding Guest / Reception">Occasion: Wedding / Reception</option>
-              <option value="Gifting">Occasion: Heritage Gifting</option>
+              <option value="Wedding / Reception">Occasion: Wedding / Reception</option>
+              <option value="Heritage Gifting">Occasion: Heritage Gifting</option>
             </select>
             <select id="drapeSlot" aria-label="Preferred Time Slot">
               <option value="Morning (10:30 AM – 1:00 PM IST)">Morning (10:30 AM – 1:00 PM IST)</option>
@@ -375,7 +452,7 @@
               <option value="Evening / NRI Slot (6:00 PM – 9:00 PM IST)">Evening / NRI Slot (6:00 PM – 9:00 PM IST)</option>
             </select>
             <button type="submit" class="btn btn-ivory zari-shimmer full-width">
-              Confirm Slot on WhatsApp &rarr;
+              Confirm Slot on WhatsApp
             </button>
           </form>
         </div>
@@ -383,26 +460,28 @@
     </section>
   </main>
 
-  <!-- =====================================================================
-       SELLER STUDIO (BUILT-IN ADMIN PANEL FOR PADMAJA)
-       ===================================================================== -->
-  <section class="seller-studio" id="sellerStudioView" hidden aria-label="Seller Studio Admin Panel">
+  <!-- =======================================================================
+       VIEW 2: PROTECTED SELLER STUDIO (ADMIN WORKSPACE FOR PADMAJA)
+       ======================================================================= -->
+  <section class="seller-studio" id="sellerStudioView" hidden aria-label="Padmaja Seller Studio">
     <div class="container">
       <div class="studio-header">
         <div>
-          <span class="section-kicker">PADMAJA’S BACK-OFFICE</span>
-          <h1 class="section-title">Seller Studio</h1>
-          <p class="muted-note">
-            Manage live saree inventory, upload phone photos, and preview AI model drapes. Changes save locally in this browser demo and update the storefront instantly.
+          <span class="section-kicker">PADMAJA’S PRIVATE WORKSPACE</span>
+          <h1 class="section-title">Seller Studio &amp; Live Inventory</h1>
+          <p class="section-desc">
+            Add new sarees, update stock with one tap, or preview AI Model Poses. Every change saves automatically and reflects live on the customer storefront.
           </p>
         </div>
-
         <div class="studio-header-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="lockStudioBtn">
+            Lock Studio
+          </button>
           <button type="button" class="btn btn-outline btn-sm" id="resetDemoBtn">
             Reset Demo Data
           </button>
           <button type="button" class="btn btn-primary btn-sm zari-shimmer" id="backToStoreBtn">
-            &larr; View Live Storefront
+            ← Live Storefront
           </button>
         </div>
       </div>
@@ -418,7 +497,7 @@
           <strong class="kpi-value" id="kpiPublished">0</strong>
         </div>
         <div class="kpi-card kpi-highlight">
-          <span class="kpi-label">Low Stock Alerts (Only 1 Left)</span>
+          <span class="kpi-label">Low Stock Alerts (1 Left)</span>
           <strong class="kpi-value" id="kpiLowStock">0</strong>
         </div>
         <div class="kpi-card">
@@ -427,21 +506,21 @@
         </div>
       </div>
 
-      <!-- Studio Workspace Navigation Tabs -->
-      <div class="studio-tabs" role="tablist" aria-label="Seller studio sections">
-        <button type="button" class="studio-tab-btn active" data-studio-tab="inventory" role="tab">
+      <!-- Studio Workspace Tabs -->
+      <div class="studio-tabs" role="tablist" aria-label="Seller Studio sections">
+        <button type="button" class="studio-tab-btn active" role="tab" id="tabInventoryBtn" aria-selected="true" aria-controls="studioInventoryTab" data-studio-tab="inventory">
           1. Live Inventory Manager
         </button>
-        <button type="button" class="studio-tab-btn" data-studio-tab="form" id="tabAddEditBtn" role="tab">
+        <button type="button" class="studio-tab-btn" role="tab" id="tabAddEditBtn" aria-selected="false" aria-controls="studioFormTab" data-studio-tab="form">
           2. Add / Edit Saree
         </button>
-        <button type="button" class="studio-tab-btn" data-studio-tab="ai" role="tab">
+        <button type="button" class="studio-tab-btn" role="tab" id="tabAiBtn" aria-selected="false" aria-controls="studioAiTab" data-studio-tab="ai">
           3. AI Model Pose Studio
         </button>
       </div>
 
-      <!-- STUDIO TAB 1: INVENTORY DASHBOARD -->
-      <div class="studio-panel" id="studioInventoryTab">
+      <!-- TAB 1: INVENTORY MANAGER -->
+      <div class="studio-panel" id="studioInventoryTab" role="tabpanel" aria-labelledby="tabInventoryBtn">
         <div class="panel-topbar">
           <h2>All Saree Listings</h2>
           <button type="button" class="btn btn-primary btn-sm zari-shimmer" id="jumpToAddBtn">
@@ -451,8 +530,8 @@
         <div class="inventory-list" id="sellerInventoryList"></div>
       </div>
 
-      <!-- STUDIO TAB 2: ADD / EDIT SAREE FORM -->
-      <div class="studio-panel" id="studioFormTab" hidden>
+      <!-- TAB 2: ADD / EDIT SAREE -->
+      <div class="studio-panel" id="studioFormTab" role="tabpanel" aria-labelledby="tabAddEditBtn" hidden>
         <div class="panel-topbar">
           <h2 id="formHeading">Add New Hand-Picked Saree</h2>
           <button type="button" class="text-link-sm" id="cancelEditBtn" hidden>
@@ -462,11 +541,10 @@
 
         <form class="studio-form" id="sareeForm">
           <input type="hidden" id="editSareeId" value="" />
-
           <div class="form-grid">
             <div class="form-field span-2">
               <label for="sareeName">Saree Name *</label>
-              <input type="text" id="sareeName" placeholder="e.g., Royal Crimson & Gold Zari Kanchipuram Silk" required />
+              <input type="text" id="sareeName" placeholder="e.g., Royal Crimson &amp; Gold Zari Kanchipuram Silk" required />
             </div>
 
             <div class="form-field">
@@ -503,7 +581,7 @@
 
             <div class="form-field">
               <label for="sareePrice">Price in INR (₹) *</label>
-              <input type="number" id="sareePrice" min="1000" step="100" placeholder="e.g., 38500" required />
+              <input type="number" id="sareePrice" min="1000" step="1" placeholder="e.g., 38500" required />
             </div>
 
             <div class="form-field">
@@ -528,17 +606,21 @@
 
             <div class="form-field span-2">
               <label for="sareeCare">Fabric Care Instructions *</label>
-              <input type="text" id="sareeCare" value="Dry clean only. Store wrapped in unbleached muslin cloth; refold every 3 months to protect zari." required />
+              <input
+                type="text"
+                id="sareeCare"
+                value="Dry clean only. Store wrapped in unbleached muslin cloth; refold every 3 months to protect zari."
+                required
+              />
             </div>
 
-            <!-- Easy Drag-and-Drop / Phone Camera Photo Upload -->
             <div class="form-field span-2">
-              <label>Main Saree Photo (Drag &amp; Drop or Tap to Use Phone Camera / Gallery)</label>
+              <label>Main Saree Photo (Drag &amp; Drop or Phone Camera / Gallery)</label>
               <div class="photo-dropzone" id="photoDropzone" tabindex="0" role="button" aria-label="Upload saree photo">
                 <input type="file" id="photoFileInput" accept="image/*" hidden />
                 <div class="dropzone-copy">
                   <strong>Tap to Take Photo / Choose from Gallery</strong>
-                  <span>or drag &amp; drop a JPG/PNG here (auto-optimized for fast loading)</span>
+                  <span>or drag &amp; drop JPG/PNG here (auto-compressed for instant mobile loading)</span>
                 </div>
                 <div class="upload-preview-box" id="uploadPreviewBox" hidden>
                   <img id="uploadPreviewImg" alt="Uploaded saree preview" />
@@ -556,20 +638,19 @@
         </form>
       </div>
 
-      <!-- STUDIO TAB 3: AI MODEL POSE STUDIO -->
-      <div class="studio-panel" id="studioAiTab" hidden>
+      <!-- TAB 3: AI MODEL POSE STUDIO -->
+      <div class="studio-panel" id="studioAiTab" role="tabpanel" aria-labelledby="tabAiBtn" hidden>
         <div class="panel-topbar">
           <div>
             <h2>AI Model Pose Studio</h2>
             <p class="muted-note">
-              Turn a flat-lay phone photo into an editorial draped preview—with mandatory human approval to protect true silk color and zari accuracy.
+              Preview an editorial draped model pose from a flat-lay photo—with mandatory human accuracy sign-off before publishing.
             </p>
           </div>
-          <span class="demo-badge">Architecture Ready &bull; Safe Preview Workflow</span>
+          <span class="demo-badge">Serverless Hook Ready</span>
         </div>
 
         <div class="ai-studio-grid">
-          <!-- Left: Controls -->
           <div class="ai-controls-card">
             <div class="form-field">
               <label for="aiSareeSelect">1. Choose an Existing Saree Listing</label>
@@ -582,7 +663,7 @@
             </div>
 
             <div class="form-field">
-              <label>2. Select Editorial Pose &amp; Lighting Setting</label>
+              <label>2. Select Editorial Pose &amp; Lighting</label>
               <div class="pose-grid" id="aiPoseGroup">
                 <button type="button" class="pose-option active" data-pose="Studio Editorial">
                   <strong>Studio Editorial</strong>
@@ -590,29 +671,27 @@
                 </button>
                 <button type="button" class="pose-option" data-pose="Bridal Palace">
                   <strong>Bridal Palace</strong>
-                  <span>Regal sandstone arches, golden hour light</span>
+                  <span>Sandstone arches, golden-hour warmth</span>
                 </button>
                 <button type="button" class="pose-option" data-pose="Festive Warm Light">
                   <strong>Festive Warm Light</strong>
-                  <span>Soft diya warmth highlighting zari glow</span>
+                  <span>Soft diya glow accentuating zari</span>
                 </button>
                 <button type="button" class="pose-option" data-pose="Flat-Lay Close-up">
                   <strong>Flat-Lay Close-up</strong>
-                  <span>Macro silk texture &amp; border inspection</span>
+                  <span>Macro silk weave &amp; border inspection</span>
                 </button>
               </div>
             </div>
 
             <button type="button" class="btn btn-primary zari-shimmer full-width" id="generateAiBtn">
-              &#10022; Generate AI Model Pose Preview
+              ✦ Generate AI Model Pose Preview
             </button>
-
             <p class="security-note">
-              <strong>Security Architecture:</strong> In production, clicking this calls your secure serverless endpoint (<code>/api/generate-model-pose</code>), never exposing AI API keys in browser code.
+              <strong>Security Guardrail:</strong> In production, this calls your private serverless route (<code>/api/ai-pose</code>) so AI API keys are never exposed in browser code.
             </p>
           </div>
 
-          <!-- Right: Before vs After + Human Quality Gate -->
           <div class="ai-preview-card">
             <div class="ai-status-banner" id="aiStatusBanner">
               Select a saree and pose style, then click <strong>Generate AI Model Pose Preview</strong>.
@@ -631,13 +710,11 @@
               </div>
             </div>
 
-            <!-- Mandatory Human Accuracy Check -->
             <div class="human-approval-box">
               <label class="checkbox-inline">
                 <input type="checkbox" id="aiVerifyCheck" disabled />
-                <span><strong>Human Quality Check:</strong> I verified that the silk shade, border motif, and zari tone match the real physical saree.</span>
+                <span><strong>Human Quality Check:</strong> I verified that silk shade, motif alignment, and zari tone accurately match the real saree.</span>
               </label>
-
               <div class="approval-actions">
                 <button type="button" class="btn btn-primary btn-sm zari-shimmer" id="approveMainBtn" disabled>
                   Approve &amp; Use as Main Photo
@@ -653,25 +730,25 @@
     </div>
   </section>
 
-  <!-- FOOTER -->
+  <!-- =======================================================================
+       FOOTER
+       ======================================================================= -->
   <footer class="site-footer">
     <div class="container footer-grid">
       <div>
-        <div class="brand-logo">
-          <span class="brand-name">PADMAJA</span>
-          <span class="brand-sub">SAREE MANDIR &bull; EST. 1996</span>
-        </div>
+        <div class="brand-name">PADMAJA SAREE MANDIR</div>
         <p class="footer-note">
-          Three decades of personally hand-picked Indian silk sarees—combining home-studio warmth, authentic weaves, and insured worldwide delivery.
+          30 years of hand-picked Indian silk sarees—curated personally from our home studio for local and global patrons.
         </p>
       </div>
 
       <div>
         <h3 class="footer-heading">Storefront</h3>
         <ul class="footer-links">
-          <li><a href="#collections">Shop Curated Edit</a></li>
+          <li><a href="#collections">Curated Edit</a></li>
           <li><a href="#heritage">Our 30-Year Story</a></li>
           <li><a href="#reviews">Patron Stories</a></li>
+          <li><a href="#faq">FAQ</a></li>
           <li><a href="#video-drape">Live Video Drape</a></li>
         </ul>
       </div>
@@ -691,7 +768,121 @@
     </div>
   </footer>
 
-  <!-- QUICK-VIEW PRODUCT MODAL -->
+  <!-- =======================================================================
+       THUMB-ZONE MOBILE BOTTOM NAVIGATION BAR (Safe-Area Aware)
+       ======================================================================= -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile quick navigation">
+    <a href="#top" class="mob-nav-item" id="mobHomeLink">
+      <span class="mob-ico" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
+          <path d="M3 10.5L12 3l9 7.5" />
+          <path d="M5 9.5V20h14V9.5" />
+        </svg>
+      </span>
+      <span>Home</span>
+    </a>
+    <button type="button" class="mob-nav-item" id="mobSearchBtn">
+      <span class="mob-ico" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-3.5-3.5" />
+        </svg>
+      </span>
+      <span>Search</span>
+    </button>
+    <button type="button" class="mob-nav-item" id="mobWishBtn">
+      <span class="mob-ico" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
+          <path d="M12 20.5s-7.5-4.7-9.2-9C1.6 8.3 3.8 5 7.2 5c2 0 3.5 1.1 4.8 2.6C13.3 6.1 14.8 5 16.8 5c3.4 0 5.6 3.3 4.4 6.5-1.7 4.3-9.2 9-9.2 9z" />
+        </svg>
+      </span>
+      <span>Saved (<span id="mobWishCount">0</span>)</span>
+    </button>
+    <button type="button" class="mob-nav-item" id="mobBagBtn">
+      <span class="mob-ico" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
+          <path d="M6 7h12l1 13H5L6 7z" />
+          <path d="M9 7V5a3 3 0 0 1 6 0v2" />
+        </svg>
+      </span>
+      <span>Bag (<span id="mobBagCount">0</span>)</span>
+    </button>
+    <a href="#video-drape" class="mob-nav-item" id="mobDrapeLink">
+      <span class="mob-ico" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
+          <rect x="3" y="6" width="13" height="12" rx="2" />
+          <path d="M16 10l5-3v10l-5-3z" />
+        </svg>
+      </span>
+      <span>Drape</span>
+    </a>
+  </nav>
+
+  <!-- =======================================================================
+       COMMAND PALETTE MODAL (Ctrl+K / ⌘K)
+       ======================================================================= -->
+  <div class="modal-backdrop" id="cmdBackdrop" hidden></div>
+  <div
+    class="modal-dialog cmd-dialog"
+    id="cmdModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="cmdTitle"
+    hidden
+  >
+    <div class="cmd-header">
+      <h2 id="cmdTitle" class="sr-only">Quick Search Command Palette</h2>
+      <input
+        type="search"
+        id="cmdInput"
+        placeholder="Type a weave, SKU, price, or action (e.g., Kanchipuram, EMI, Studio)..."
+        autocomplete="off"
+      />
+      <button type="button" class="icon-close" id="closeCmdBtn" aria-label="Close quick search">×</button>
+    </div>
+    <div class="cmd-results" id="cmdResults"></div>
+  </div>
+
+  <!-- =======================================================================
+       SELLER STUDIO LOGIN GATE MODAL (Role-Protected Demo Mode)
+       ======================================================================= -->
+  <div class="modal-backdrop" id="authBackdrop" hidden></div>
+  <div
+    class="modal-dialog auth-dialog"
+    id="authModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="authTitle"
+    hidden
+  >
+    <button type="button" class="icon-close modal-close" id="closeAuthBtn" aria-label="Close login">×</button>
+    <span class="section-kicker">PROTECTED WORKSPACE</span>
+    <h2 id="authTitle" class="auth-heading">Unlock Padmaja’s Seller Studio</h2>
+    <p class="muted-note">
+      Customers cannot alter live stock. Enter Padmaja’s founding-year Studio PIN (<strong>1996</strong>) to test the Seller Dashboard.
+    </p>
+    <form id="sellerAuthForm" class="auth-form">
+      <label for="sellerPinInput" class="sr-only">Seller PIN</label>
+      <input
+        type="password"
+        id="sellerPinInput"
+        inputmode="numeric"
+        maxlength="6"
+        placeholder="Enter Studio PIN (Demo: 1996)"
+        required
+      />
+      <button type="submit" class="btn btn-primary zari-shimmer full-width">
+        Unlock Seller Studio →
+      </button>
+      <p class="checkout-reassurance">
+        Production hook: Replace with Supabase Email Magic Link / WhatsApp OTP login.
+      </p>
+    </form>
+  </div>
+
+  <!-- =======================================================================
+       QUICK-VIEW LIGHTBOX MODAL
+       ======================================================================= -->
   <div class="modal-backdrop" id="qvBackdrop" hidden></div>
   <div
     class="modal-dialog"
@@ -701,14 +892,15 @@
     aria-labelledby="qvTitle"
     hidden
   >
-    <button type="button" class="icon-close modal-close" id="closeQuickViewBtn" aria-label="Close quick view">
-      &times;
-    </button>
+    <button type="button" class="icon-close modal-close" id="closeQuickViewBtn" aria-label="Close product details">×</button>
     <div id="qvContent"></div>
   </div>
 
-  <!-- SLIDE-OUT CART / WISHLIST / CHECKOUT DRAWER -->
+  <!-- =======================================================================
+       SLIDE-OVER DRAWER (BAG • WISHLIST • CHECKOUT • CONFIRMATION)
+       ======================================================================= -->
   <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+
   <aside
     class="cart-drawer"
     id="cartDrawer"
@@ -722,12 +914,9 @@
         <span class="section-kicker" id="drawerKicker">YOUR CURATION</span>
         <h2 id="drawerTitle">Shopping Bag</h2>
       </div>
-      <button type="button" class="icon-close" id="closeCartBtn" aria-label="Close drawer">
-        &times;
-      </button>
+      <button type="button" class="icon-close" id="closeCartBtn" aria-label="Close drawer">×</button>
     </div>
 
-    <!-- Drawer Tabs (Visible during Bag / Wishlist views) -->
     <div class="drawer-tabs" id="drawerTabs">
       <button type="button" class="drawer-tab active" id="tabBagBtn">
         Bag (<span id="drawerBagTabCount">0</span>)
@@ -751,7 +940,7 @@
         </div>
         <p class="emi-note" id="cartEmiTeaser"></p>
         <button type="button" class="btn btn-primary zari-shimmer full-width" id="proceedToCheckoutBtn">
-          Proceed to Checkout &rarr;
+          Proceed to Checkout →
         </button>
       </div>
     </div>
@@ -761,11 +950,11 @@
       <div class="drawer-body" id="wishlistItemsContainer"></div>
     </div>
 
-    <!-- PANEL C: COMPLETE CHECKOUT UI (DEMO MODE) -->
+    <!-- PANEL C: MULTI-STEP DEMO CHECKOUT -->
     <div class="drawer-panel" id="checkoutPanel" hidden>
       <form class="drawer-body checkout-form" id="checkoutForm">
         <div class="checkout-topbar">
-          <button type="button" class="text-link-sm" id="backToBagBtn">&larr; Back to Bag</button>
+          <button type="button" class="text-link-sm" id="backToBagBtn">← Back to Bag</button>
           <span class="demo-badge">Demo Checkout</span>
         </div>
 
@@ -773,7 +962,7 @@
         <input type="text" id="custName" placeholder="Full Name *" required />
         <input type="tel" id="custPhone" placeholder="WhatsApp / Mobile Number *" required />
         <input type="email" id="custEmail" placeholder="Email Address (for invoice) *" required />
-        <textarea id="custAddress" rows="2" placeholder="Full Delivery Address, City, PIN/ZIP & Country *" required></textarea>
+        <textarea id="custAddress" rows="2" placeholder="Full Delivery Address, City, PIN/ZIP &amp; Country *" required></textarea>
 
         <h3 class="checkout-step-title">2. Payment Method</h3>
         <div class="payment-switcher" id="paymentMethodGroup">
@@ -783,31 +972,29 @@
           <button type="button" class="pay-option" data-method="Payment Link">Pay Link</button>
           <button type="button" class="pay-option" data-method="WhatsApp">WhatsApp</button>
         </div>
-
-        <!-- Dynamic Payment Method Details Box -->
         <div class="payment-details-box" id="paymentDetailsBox"></div>
 
-        <div class="summary-row summary-total" style="margin-top: 1rem;">
+        <div class="summary-row summary-total" style="margin-top: 0.75rem;">
           <span>Payable Amount</span>
           <strong id="checkoutTotalDisplay">₹0</strong>
         </div>
 
         <button type="submit" class="btn btn-primary zari-shimmer full-width" id="placeOrderBtn">
-          Complete Demo Order &rarr;
+          Complete Demo Order →
         </button>
         <p class="checkout-reassurance">
-          Demo Mode — no real money is charged. Ready for Razorpay / Stripe live checkout keys.
+          Demo Mode — no real payment is charged. Ready for Razorpay / Stripe live checkout keys.
         </p>
       </form>
     </div>
 
-    <!-- PANEL D: ORDER CONFIRMATION SUMMARY -->
+    <!-- PANEL D: ORDER CONFIRMATION -->
     <div class="drawer-panel" id="confirmationPanel" hidden>
       <div class="drawer-body" id="confirmationContent"></div>
     </div>
   </aside>
 
-  <!-- TOAST NOTIFICATION -->
+  <!-- Floating Silk Toast Notification -->
   <div class="toast" id="silkToast" role="status" aria-live="polite"></div>
 
   <script src="script.js"></script>

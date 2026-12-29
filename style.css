@@ -1,9 +1,10 @@
 /* ==========================================================================
    PADMAJA SAREE MANDIR — STRICT 3-COLOR 60-30-10 DESIGN SYSTEM
    --------------------------------------------------------------------------
-   60% Dominant  : Warm Silk Ivory     (#FAF6F0 -> rgb(250, 246, 240))
-   30% Secondary : Deep Royal Crimson  (#6E0D19 -> rgb(110, 13, 25))
-   10% Accent    : Burnished Zari Gold (#A67C1E -> rgb(166, 124, 30))
+   60% Dominant  : Warm Silk Ivory     (#FAF6F0 | rgb(250, 246, 240))
+   30% Secondary : Deep Royal Crimson  (#6E0D19 | rgb(110, 13, 25))
+   10% Accent    : Burnished Zari Gold (#A67C1E | rgb(166, 124, 30))
+   ZERO stray colors anywhere in this stylesheet.
    ========================================================================== */
 
 :root {
@@ -12,13 +13,15 @@
   --gold: #A67C1E;
 
   /* Translucent shades derived strictly from the exact 3 RGB values */
-  --ivory-92: rgba(250, 246, 240, 0.92);
-  --ivory-75: rgba(250, 246, 240, 0.75);
+  --ivory-94: rgba(250, 246, 240, 0.94);
+  --ivory-82: rgba(250, 246, 240, 0.82);
+  --ivory-72: rgba(250, 246, 240, 0.72);
   --crimson-05: rgba(110, 13, 25, 0.05);
   --crimson-12: rgba(110, 13, 25, 0.12);
   --crimson-20: rgba(110, 13, 25, 0.2);
   --crimson-45: rgba(110, 13, 25, 0.45);
   --crimson-78: rgba(110, 13, 25, 0.78);
+  --crimson-88: rgba(110, 13, 25, 0.88);
   --gold-10: rgba(166, 124, 30, 0.1);
   --gold-22: rgba(166, 124, 30, 0.22);
   --gold-42: rgba(166, 124, 30, 0.42);
@@ -27,17 +30,19 @@
   --font-display: "Cormorant Garamond", Georgia, serif;
   --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
 
-  --radius-sm: 6px;
-  --radius-md: 14px;
+  /* 4px/8px Spacing & Geometry */
+  --radius-sm: 8px;
+  --radius-md: 16px;
   --radius-pill: 999px;
-  --container-max: 1220px;
+  --container-max: 1240px;
 
+  /* Silk Fluid Timing Curve */
   --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
-  --shadow-silk: 0 20px 48px -18px var(--crimson-20);
+  --shadow-silk: 0 22px 50px -18px var(--crimson-20);
 }
 
 /* ==========================================================================
-   BASE RESET & ACCESSIBILITY
+   BASE RESET, FLUID VIEWPORT & ACCESSIBILITY
    ========================================================================== */
 *,
 *::before,
@@ -56,9 +61,9 @@ body {
   background-color: var(--ivory);
   color: var(--crimson);
   font-family: var(--font-body);
-  line-height: 1.6;
+  line-height: 1.62;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 [hidden] {
@@ -73,6 +78,24 @@ body {
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
   border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 1rem;
+  z-index: 200;
+  background-color: var(--crimson);
+  color: var(--ivory);
+  padding: 0.65rem 1.1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--gold);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  top: 1rem;
 }
 
 img {
@@ -110,11 +133,15 @@ button {
 }
 
 .section {
-  padding-block: clamp(3.5rem, 6.5vw, 6rem);
+  padding-block: clamp(3.5rem, 6.5vw, 6.25rem);
+}
+
+main section[id] {
+  scroll-margin-top: 86px;
 }
 
 /* ==========================================================================
-   ANNOUNCEMENT BAR & NAVIGATION
+   ANNOUNCEMENT BAR & CRYSTAL-GLASS STICKY HEADER
    ========================================================================== */
 .announcement-bar {
   background-color: var(--crimson);
@@ -131,10 +158,16 @@ button {
   position: sticky;
   top: 0;
   z-index: 60;
-  background-color: var(--ivory-92);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background-color: var(--ivory);
   border-bottom: 1px solid var(--gold-22);
+}
+
+@supports (backdrop-filter: blur(12px)) {
+  .site-header {
+    background-color: var(--ivory-82);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
 }
 
 .nav-inner {
@@ -142,18 +175,20 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding-block: 0.9rem;
+  padding-block: 0.85rem;
 }
 
 .brand-logo {
   display: flex;
   flex-direction: column;
   line-height: 1.05;
+  min-height: 44px;
+  justify-content: center;
 }
 
 .brand-name {
   font-family: var(--font-display);
-  font-size: 1.55rem;
+  font-size: clamp(1.35rem, 2.2vw, 1.65rem);
   font-weight: 700;
   letter-spacing: 0.1em;
 }
@@ -163,19 +198,19 @@ button {
   letter-spacing: 0.2em;
   color: var(--gold);
   font-weight: 700;
-  margin-top: 0.15rem;
+  margin-top: 0.12rem;
 }
 
 .nav-links {
   display: flex;
-  gap: 1.75rem;
+  gap: 1.65rem;
   font-size: 0.86rem;
   font-weight: 500;
 }
 
 .nav-links a {
   position: relative;
-  padding-block: 0.2rem;
+  padding-block: 0.3rem;
 }
 
 .nav-links a::after {
@@ -191,9 +226,11 @@ button {
   transition: transform 0.45s var(--ease-silk);
 }
 
-.nav-links a:hover::after {
-  transform: scaleX(1);
-  transform-origin: left;
+@media (hover: hover) {
+  .nav-links a:hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
 }
 
 .nav-actions {
@@ -203,23 +240,33 @@ button {
   flex-wrap: wrap;
 }
 
+.cmd-trigger kbd {
+  font-size: 0.64rem;
+  padding: 0.12rem 0.38rem;
+  border-radius: 4px;
+  border: 1px solid var(--gold-42);
+  color: var(--gold);
+  margin-left: 0.25rem;
+}
+
 /* ==========================================================================
-   BUTTONS & ZARI SHEEN SHIMMER
+   BUTTONS, TOUCH TARGETS (44px+) & ZARI GOLD SHEEN
    ========================================================================== */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  padding: 0.82rem 1.5rem;
+  min-height: 44px;
+  padding: 0.72rem 1.45rem;
   border-radius: var(--radius-pill);
   font-size: 0.86rem;
   font-weight: 600;
   letter-spacing: 0.02em;
   position: relative;
   overflow: hidden;
-  transition: transform 0.45s var(--ease-silk), box-shadow 0.45s var(--ease-silk),
-    background-color 0.3s ease, border-color 0.3s ease;
+  transition: transform 0.42s var(--ease-silk), box-shadow 0.42s var(--ease-silk),
+    background-color 0.28s ease, border-color 0.28s ease;
 }
 
 .btn:disabled {
@@ -230,13 +277,15 @@ button {
 }
 
 .btn-sm {
-  padding: 0.56rem 1.1rem;
+  min-height: 40px;
+  padding: 0.52rem 1.05rem;
   font-size: 0.78rem;
 }
 
 .btn-xs {
-  padding: 0.44rem 0.85rem;
-  font-size: 0.75rem;
+  min-height: 36px;
+  padding: 0.4rem 0.82rem;
+  font-size: 0.74rem;
 }
 
 .btn-primary {
@@ -245,21 +294,10 @@ button {
   border: 1px solid var(--crimson);
 }
 
-.btn-primary:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 24px -10px var(--crimson-78);
-}
-
 .btn-outline {
   background-color: var(--ivory);
   color: var(--crimson);
   border: 1px solid var(--gold-42);
-}
-
-.btn-outline:hover:not(:disabled) {
-  border-color: var(--crimson);
-  background-color: var(--gold-10);
-  transform: translateY(-2px);
 }
 
 .btn-ivory {
@@ -268,9 +306,20 @@ button {
   border: 1px solid var(--gold);
 }
 
-.btn-ivory:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 26px -10px var(--gold-75);
+@media (hover: hover) {
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px -10px var(--crimson-78);
+  }
+  .btn-outline:hover:not(:disabled) {
+    border-color: var(--crimson);
+    background-color: var(--gold-10);
+    transform: translateY(-2px);
+  }
+  .btn-ivory:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px -10px var(--gold-75);
+  }
 }
 
 .full-width {
@@ -285,43 +334,46 @@ button {
   padding-bottom: 0.1rem;
 }
 
+/* Zari Gold Sheen Sweep (GPU transform only) */
 .zari-shimmer::before {
   content: "";
   position: absolute;
   inset: 0;
   background: linear-gradient(
-    110deg,
+    112deg,
     transparent 20%,
     var(--gold-42) 48%,
-    var(--ivory-75) 52%,
+    var(--ivory-72) 52%,
     transparent 80%
   );
-  transform: translateX(-130%);
+  transform: translateX(-135%);
   transition: transform 0.85s var(--ease-silk);
   pointer-events: none;
 }
 
-.zari-shimmer:hover:not(:disabled)::before {
-  transform: translateX(130%);
+@media (hover: hover) {
+  .zari-shimmer:hover:not(:disabled)::before {
+    transform: translateX(135%);
+  }
 }
 
 /* ==========================================================================
-   HERO SECTION + AMBIENT SILK GLOW
+   HERO SECTION + AURORAMORPHISM SILK GLOW & PARALLAX
    ========================================================================== */
 .hero {
   position: relative;
-  padding-block: clamp(3rem, 6vw, 5rem);
+  padding-block: clamp(3rem, 6vw, 5.25rem);
   overflow: hidden;
   border-bottom: 1px solid var(--gold-22);
 }
 
 .silk-ambient-layer {
   position: absolute;
-  inset: -15%;
+  inset: -16%;
   background:
     radial-gradient(circle at 18% 22%, var(--gold-10), transparent 44%),
-    radial-gradient(circle at 85% 28%, var(--crimson-05), transparent 46%),
-    radial-gradient(circle at 52% 88%, var(--gold-10), transparent 45%);
+    radial-gradient(circle at 84% 26%, var(--crimson-05), transparent 46%),
+    radial-gradient(circle at 52% 86%, var(--gold-10), transparent 46%);
   animation: silkDrift 16s ease-in-out infinite alternate;
   pointer-events: none;
   z-index: 0;
@@ -343,12 +395,12 @@ button {
   display: grid;
   grid-template-columns: 1.08fr 0.92fr;
   align-items: center;
-  gap: clamp(2rem, 4.5vw, 4rem);
+  gap: clamp(2rem, 4.5vw, 4.25rem);
 }
 
 .eyebrow-pill {
   display: inline-block;
-  padding: 0.34rem 0.88rem;
+  padding: 0.34rem 0.9rem;
   border-radius: var(--radius-pill);
   border: 1px solid var(--gold-42);
   color: var(--gold);
@@ -365,10 +417,10 @@ button {
 
 .hero-title {
   font-family: var(--font-display);
-  font-size: clamp(2.6rem, 4.8vw, 4.4rem);
+  font-size: clamp(2.55rem, 4.8vw, 4.45rem);
   line-height: 1.04;
   font-weight: 700;
-  margin-bottom: 1.15rem;
+  margin-bottom: 1.1rem;
 }
 
 .hero-title em {
@@ -376,12 +428,12 @@ button {
   font-style: italic;
   font-weight: 500;
   color: var(--gold);
-  margin-top: 0.15rem;
+  margin-top: 0.16rem;
 }
 
 .hero-subtitle {
   max-width: 54ch;
-  font-size: 0.98rem;
+  font-size: clamp(0.94rem, 1.2vw, 1.02rem);
   color: var(--crimson-78);
   margin-bottom: 1.85rem;
 }
@@ -390,7 +442,7 @@ button {
   display: flex;
   flex-wrap: wrap;
   gap: 0.85rem;
-  margin-bottom: 1.8rem;
+  margin-bottom: 1.75rem;
 }
 
 .hero-micro-proof {
@@ -419,8 +471,8 @@ button {
   position: absolute;
   right: 1.5rem;
   bottom: 1.5rem;
-  background-color: var(--ivory-92);
-  backdrop-filter: blur(8px);
+  background-color: var(--ivory-94);
+  backdrop-filter: blur(10px);
   padding: 0.65rem 1rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--gold-42);
@@ -437,11 +489,11 @@ button {
 
 .floating-caption strong {
   font-family: var(--font-display);
-  font-size: 1.1rem;
+  font-size: 1.12rem;
 }
 
 /* ==========================================================================
-   SILK & ZARI ARTWORK VISUALS (Zero Broken Images — Flat-Lay vs Model Pose)
+   SKEUOMORPHIC SILK & ZARI ARTWORK (Flat-Lay vs Model Pose — Zero Broken Images)
    ========================================================================== */
 .silk-art {
   position: relative;
@@ -457,7 +509,6 @@ button {
   background-color: var(--crimson);
 }
 
-/* Flat-Lay woven silk texture */
 .silk-art.mode-flat {
   background:
     repeating-linear-gradient(
@@ -471,7 +522,6 @@ button {
     var(--crimson);
 }
 
-/* Model Pose editorial draped light texture */
 .silk-art.mode-model {
   background:
     radial-gradient(ellipse at 50% 18%, var(--gold-42), transparent 58%),
@@ -486,16 +536,38 @@ button {
 }
 
 .hero-silk-art {
-  min-height: 440px;
+  min-height: clamp(340px, 44vw, 450px);
 }
 
 .portrait-silk-art {
-  min-height: 410px;
+  min-height: 400px;
 }
 
 .card-silk-art {
   aspect-ratio: 4 / 3;
   width: 100%;
+  padding-bottom: 2.9rem;
+}
+
+.card-silk-art .silk-art-badge {
+  top: auto;
+  bottom: 0.95rem;
+  font-size: 0.6rem;
+  padding: 0.2rem 0.62rem;
+  max-width: 90%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-silk-art .silk-art-center {
+  padding: 0.72rem 1rem;
+  gap: 0.2rem;
+}
+
+.saree-card.bento-featured .card-silk-art,
+.saree-card.bento-featured .saree-real-img {
+  aspect-ratio: 16 / 9;
 }
 
 .zari-strip {
@@ -522,26 +594,14 @@ button {
 
 .silk-art-badge {
   position: absolute;
-  top: 1.25rem;
+  top: 1.2rem;
   font-size: 0.64rem;
   letter-spacing: 0.16em;
   font-weight: 700;
-  padding: 0.25rem 0.7rem;
+  padding: 0.24rem 0.7rem;
   border-radius: var(--radius-pill);
   border: 1px solid var(--gold-75);
-  background-color: var(--crimson-78);
-}
-
-.card-silk-art .silk-art-badge {
-  top: auto;
-  bottom: 1.05rem;
-  font-size: 0.58rem;
-  padding: 0.2rem 0.6rem;
-}
-
-.card-silk-art {
-  padding-top: 2.6rem;
-  padding-bottom: 2.75rem;
+  background-color: var(--crimson-88);
 }
 
 .silk-art-center {
@@ -553,15 +613,14 @@ button {
   border: 1px solid var(--gold-42);
   border-radius: var(--radius-sm);
   background-color: var(--crimson-78);
-  max-width: 90%;
+  max-width: 92%;
 }
 
 .art-monogram {
   font-family: var(--font-display);
-  font-size: 2rem;
+  font-size: 1.95rem;
   font-weight: 700;
   line-height: 1;
-  color: var(--ivory);
   border-bottom: 1px solid var(--gold);
   padding-bottom: 0.2rem;
   margin-bottom: 0.2rem;
@@ -575,7 +634,7 @@ button {
 
 .silk-art-center small {
   font-size: 0.7rem;
-  color: var(--ivory-75);
+  color: var(--ivory-72);
 }
 
 .saree-real-img {
@@ -609,11 +668,12 @@ button {
 
 .trust-num {
   font-family: var(--font-display);
-  font-size: 1.85rem;
+  font-size: 1.95rem;
   font-weight: 700;
-  padding-right: 0.8rem;
+  padding-right: 0.85rem;
   border-right: 1px solid var(--gold);
   line-height: 1;
+  min-width: 68px;
 }
 
 .trust-item strong {
@@ -623,11 +683,11 @@ button {
 
 .trust-item p {
   font-size: 0.76rem;
-  color: var(--ivory-75);
+  color: var(--ivory-72);
 }
 
 /* ==========================================================================
-   SECTION HEADERS & CATALOG SEARCH / FILTER TOOLBAR
+   SECTION HEADERS & CATALOG TOOLBAR
    ========================================================================== */
 .section-header {
   display: flex;
@@ -683,14 +743,17 @@ button {
 .checkout-form select,
 .drape-form input,
 .drape-form select,
-.ai-controls-card select {
+.ai-controls-card select,
+.auth-form input,
+.cmd-header input {
   width: 100%;
-  padding: 0.68rem 0.9rem;
+  min-height: 44px;
+  padding: 0.65rem 0.9rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--gold-42);
   background-color: var(--ivory);
   color: var(--crimson);
-  font-size: 0.84rem;
+  font-size: 0.85rem;
 }
 
 .toolbar-meta {
@@ -715,8 +778,8 @@ button {
 
 .checkbox-inline input {
   accent-color: var(--crimson);
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
 }
 
 .toolbar-right {
@@ -731,7 +794,7 @@ button {
 }
 
 /* ==========================================================================
-   PRODUCT CARDS (WITH VIEW SWAP, STOCK BADGES, WISHLIST & EMI TEASER)
+   BENTO / MODULAR PRODUCT GRID & SKELETON SHIMMER
    ========================================================================== */
 .product-grid {
   display: grid;
@@ -751,10 +814,19 @@ button {
     box-shadow 0.55s var(--ease-silk);
 }
 
-.saree-card:hover {
-  transform: translateY(-6px);
-  border-color: var(--gold);
-  box-shadow: var(--shadow-silk);
+.saree-card.bento-featured {
+  grid-column: span 2;
+}
+
+@media (hover: hover) {
+  .saree-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--gold);
+    box-shadow: var(--shadow-silk);
+  }
+  .saree-card:hover .card-media-inner > * {
+    transform: scale(1.03);
+  }
 }
 
 .card-media {
@@ -773,22 +845,18 @@ button {
   transition: transform 0.75s var(--ease-silk);
 }
 
-.saree-card:hover .card-media-inner > * {
-  transform: scale(1.03);
-}
-
 .stock-badge {
   position: absolute;
   top: 0.7rem;
   left: 0.7rem;
   z-index: 2;
-  padding: 0.25rem 0.68rem;
+  padding: 0.24rem 0.68rem;
   border-radius: var(--radius-pill);
   font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.05em;
   border: 1px solid var(--gold);
-  background-color: var(--ivory-92);
+  background-color: var(--ivory-94);
   color: var(--crimson);
 }
 
@@ -797,44 +865,46 @@ button {
   color: var(--ivory);
 }
 
-.wishlist-fab {
+.card-floating-tools {
   position: absolute;
   top: 0.65rem;
   right: 0.65rem;
   z-index: 2;
-  width: 34px;
-  height: 34px;
+  display: flex;
+  gap: 0.4rem;
+}
+
+.card-circle-btn {
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
-  background-color: var(--ivory-92);
+  background-color: var(--ivory-94);
   border: 1px solid var(--gold-42);
   display: grid;
   place-items: center;
-  font-size: 1rem;
-  transition: transform 0.3s var(--ease-silk), background-color 0.3s ease;
+  font-size: 0.95rem;
+  transition: transform 0.3s var(--ease-silk), background-color 0.25s ease;
 }
 
-.wishlist-fab.saved {
+.card-circle-btn.saved {
   background-color: var(--crimson);
   color: var(--ivory);
   border-color: var(--gold);
 }
 
-.wishlist-fab:hover {
-  transform: scale(1.08);
-}
-
 .view-swap-bar {
   display: flex;
-  gap: 0.35rem;
+  gap: 0.4rem;
   margin-top: 0.6rem;
 }
 
 .view-pill {
   flex: 1;
+  min-height: 34px;
   padding: 0.32rem 0.5rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--gold-22);
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 600;
   color: var(--crimson-78);
   transition: all 0.25s ease;
@@ -871,20 +941,16 @@ button {
 
 .price {
   font-family: var(--font-display);
-  font-size: 1.45rem;
+  font-size: 1.48rem;
   font-weight: 700;
 }
 
 .card-title {
   font-family: var(--font-display);
-  font-size: 1.32rem;
+  font-size: 1.34rem;
   line-height: 1.2;
   margin-bottom: 0.35rem;
   cursor: pointer;
-}
-
-.card-title:hover {
-  color: var(--gold);
 }
 
 .emi-teaser {
@@ -895,7 +961,7 @@ button {
 }
 
 .card-note {
-  font-size: 0.82rem;
+  font-size: 0.83rem;
   color: var(--crimson-78);
   margin-bottom: 1rem;
   flex: 1;
@@ -911,6 +977,29 @@ button {
   flex: 1;
 }
 
+/* Bento Editorial Story Tile inside Grid */
+.bento-story-tile {
+  background-color: var(--gold-10);
+  border: 1px solid var(--gold-42);
+  border-radius: var(--radius-md);
+  padding: 2rem 1.65rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.9rem;
+}
+
+.bento-story-tile h3 {
+  font-family: var(--font-display);
+  font-size: 2.15rem;
+  line-height: 1.08;
+}
+
+.bento-story-tile p {
+  font-size: 0.9rem;
+  color: var(--crimson-78);
+}
+
 .empty-catalog {
   grid-column: 1 / -1;
   text-align: center;
@@ -919,8 +1008,18 @@ button {
   border-radius: var(--radius-md);
 }
 
+/* Skeleton Loader Shimmer */
+.skeleton-card {
+  border: 1px solid var(--gold-22);
+  border-radius: var(--radius-md);
+  height: 410px;
+  background: linear-gradient(110deg, var(--ivory) 25%, var(--gold-10) 50%, var(--ivory) 75%);
+  background-size: 200% 100%;
+  animation: aiShimmer 1.2s linear infinite;
+}
+
 /* ==========================================================================
-   HERITAGE, REVIEWS, CTA & FOOTER
+   HERITAGE, REVIEWS, ACCORDION FAQ, CTA & FOOTER
    ========================================================================== */
 .heritage-section {
   border-top: 1px solid var(--gold-22);
@@ -979,7 +1078,7 @@ button {
 
 .review-card p {
   font-family: var(--font-display);
-  font-size: 1.2rem;
+  font-size: 1.22rem;
   font-style: italic;
   line-height: 1.45;
 }
@@ -995,6 +1094,64 @@ button {
   font-weight: 600;
 }
 
+/* Accordion FAQ */
+.faq-section {
+  border-top: 1px solid var(--gold-22);
+}
+
+.faq-layout {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: clamp(2rem, 4vw, 3.5rem);
+  align-items: start;
+}
+
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.faq-item {
+  border: 1px solid var(--gold-42);
+  border-radius: var(--radius-sm);
+  background-color: var(--ivory);
+  overflow: hidden;
+}
+
+.faq-trigger {
+  width: 100%;
+  min-height: 54px;
+  padding: 1rem 1.2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.faq-icon {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  color: var(--gold);
+  line-height: 1;
+  transition: transform 0.3s var(--ease-silk);
+}
+
+.faq-trigger[aria-expanded="true"] .faq-icon {
+  transform: rotate(45deg);
+}
+
+.faq-panel {
+  padding: 0 1.2rem 1.15rem;
+  font-size: 0.86rem;
+  color: var(--crimson-78);
+  border-top: 1px solid var(--gold-10);
+}
+
+/* CTA Banner */
 .cta-banner {
   background-color: var(--crimson);
   color: var(--ivory);
@@ -1016,7 +1173,7 @@ button {
 }
 
 .cta-banner p {
-  color: var(--ivory-75);
+  color: var(--ivory-72);
   font-size: 0.92rem;
 }
 
@@ -1026,10 +1183,11 @@ button {
   gap: 0.7rem;
 }
 
+/* Footer */
 .site-footer {
   border-top: 1px solid var(--gold-42);
   padding-top: 3rem;
-  padding-bottom: 2rem;
+  padding-bottom: calc(2rem + env(safe-area-inset-bottom));
 }
 
 .footer-grid {
@@ -1062,10 +1220,6 @@ button {
   color: var(--crimson-78);
 }
 
-.footer-links a:hover {
-  color: var(--gold);
-}
-
 .footer-bottom {
   padding-top: 1.35rem;
   font-size: 0.78rem;
@@ -1074,10 +1228,17 @@ button {
 }
 
 /* ==========================================================================
-   SELLER STUDIO (BUILT-IN ADMIN DASHBOARD & AI MODEL POSE STUDIO)
+   THUMB-ZONE MOBILE BOTTOM NAV BAR
+   ========================================================================== */
+.mobile-bottom-nav {
+  display: none;
+}
+
+/* ==========================================================================
+   SELLER STUDIO (KPIs, INVENTORY, ADD/EDIT FORM, AI MODEL POSE STUDIO)
    ========================================================================== */
 .seller-studio {
-  padding-block: 2.5rem 5rem;
+  padding-block: 2.5rem 5.5rem;
 }
 
 .studio-header {
@@ -1116,7 +1277,7 @@ button {
 
 .kpi-label {
   display: block;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--gold);
@@ -1140,12 +1301,12 @@ button {
 }
 
 .studio-tab-btn {
-  padding: 0.6rem 1.2rem;
+  min-height: 44px;
+  padding: 0.55rem 1.2rem;
   border-radius: var(--radius-pill);
   border: 1px solid var(--gold-42);
   font-size: 0.82rem;
   font-weight: 600;
-  transition: all 0.3s ease;
 }
 
 .studio-tab-btn.active {
@@ -1188,7 +1349,7 @@ button {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  padding: 0.25rem 0.65rem;
+  padding: 0.24rem 0.65rem;
   border-radius: var(--radius-pill);
   border: 1px solid var(--gold);
   color: var(--gold);
@@ -1254,17 +1415,13 @@ button {
 }
 
 .qty-btn {
-  width: 28px;
-  height: 28px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   border: 1px solid var(--gold-42);
   font-weight: 700;
   display: grid;
   place-items: center;
-}
-
-.qty-btn:hover {
-  background-color: var(--gold-10);
 }
 
 .inv-actions {
@@ -1273,7 +1430,6 @@ button {
   gap: 0.45rem;
 }
 
-/* Add / Edit Saree Form */
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -1302,7 +1458,6 @@ button {
   text-align: center;
   background-color: var(--gold-10);
   cursor: pointer;
-  transition: background-color 0.25s ease;
 }
 
 .photo-dropzone.dragover {
@@ -1356,7 +1511,7 @@ button {
 
 .file-input-plain {
   font-size: 0.8rem;
-  padding: 0.5rem;
+  padding: 0.55rem;
   border: 1px solid var(--gold-42);
   border-radius: var(--radius-sm);
 }
@@ -1372,7 +1527,6 @@ button {
   padding: 0.75rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--gold-42);
-  transition: all 0.25s ease;
 }
 
 .pose-option strong {
@@ -1392,7 +1546,7 @@ button {
 }
 
 .pose-option.active span {
-  color: var(--ivory-75);
+  color: var(--ivory-72);
 }
 
 .security-note {
@@ -1438,7 +1592,6 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  position: relative;
 }
 
 .compare-stage img {
@@ -1458,19 +1611,12 @@ button {
   width: 100%;
   height: 220px;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  background: linear-gradient(
-    110deg,
-    var(--ivory) 20%,
-    var(--gold-22) 50%,
-    var(--ivory) 80%
-  );
+  background: linear-gradient(110deg, var(--ivory) 20%, var(--gold-22) 50%, var(--ivory) 80%);
   background-size: 200% 100%;
   animation: aiShimmer 1.4s linear infinite;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 600;
 }
 
@@ -1499,14 +1645,14 @@ button {
 }
 
 /* ==========================================================================
-   QUICK-VIEW MODAL
+   MODALS: COMMAND PALETTE, SELLER AUTH & QUICK VIEW
    ========================================================================== */
 .modal-backdrop,
 .drawer-backdrop {
   position: fixed;
   inset: 0;
   background-color: var(--crimson-45);
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(5px);
   z-index: 90;
 }
 
@@ -1532,6 +1678,67 @@ button {
   right: 1rem;
 }
 
+.cmd-dialog {
+  width: min(600px, 94%);
+  padding: 1.15rem;
+}
+
+.cmd-header {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.85rem;
+}
+
+.cmd-results {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  max-height: 54dvh;
+  overflow-y: auto;
+}
+
+.cmd-row {
+  width: 100%;
+  text-align: left;
+  padding: 0.72rem 0.9rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--gold-22);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.84rem;
+}
+
+.cmd-row:hover {
+  background-color: var(--gold-10);
+  border-color: var(--gold);
+}
+
+.cmd-row small {
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 0.72rem;
+}
+
+.auth-dialog {
+  width: min(440px, 94%);
+}
+
+.auth-heading {
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  margin-bottom: 0.4rem;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-top: 1.2rem;
+}
+
 .qv-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1551,7 +1758,7 @@ button {
 }
 
 /* ==========================================================================
-   SLIDE-OUT CART / WISHLIST / CHECKOUT DRAWER
+   SLIDE-OVER CART / WISHLIST / CHECKOUT DRAWER
    ========================================================================== */
 .cart-drawer {
   position: fixed;
@@ -1564,18 +1771,15 @@ button {
   z-index: 100;
   display: flex;
   flex-direction: column;
-  transform: translateX(100%);
   visibility: hidden;
-  pointer-events: none;
-  transition: transform 0.55s var(--ease-silk), visibility 0s linear 0.55s;
+  transform: translateX(100%);
+  transition: transform 0.42s var(--ease-silk), visibility 0.42s var(--ease-silk);
   box-shadow: -20px 0 48px var(--crimson-20);
 }
 
 .cart-drawer.open {
-  transform: translateX(0);
   visibility: visible;
-  pointer-events: auto;
-  transition: transform 0.55s var(--ease-silk), visibility 0s linear 0s;
+  transform: translateX(0);
 }
 
 .drawer-header {
@@ -1592,16 +1796,15 @@ button {
 }
 
 .icon-close {
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   border: 1px solid var(--gold-42);
   display: grid;
   place-items: center;
-}
-
-.icon-close:hover {
-  background-color: var(--gold-10);
+  flex-shrink: 0;
+  font-size: 1.35rem;
+  line-height: 1;
 }
 
 .drawer-tabs {
@@ -1611,7 +1814,7 @@ button {
 }
 
 .drawer-tab {
-  padding: 0.75rem;
+  min-height: 44px;
   font-size: 0.82rem;
   font-weight: 700;
   border-bottom: 2px solid transparent;
@@ -1639,7 +1842,7 @@ button {
 }
 
 .drawer-footer {
-  padding: 1.25rem 1.4rem;
+  padding: 1.25rem 1.4rem calc(1.25rem + env(safe-area-inset-bottom));
   border-top: 1px solid var(--gold-22);
   background-color: var(--gold-10);
 }
@@ -1700,7 +1903,6 @@ button {
   margin-bottom: 0.9rem;
 }
 
-/* Checkout Panel */
 .checkout-topbar {
   display: flex;
   justify-content: space-between;
@@ -1720,12 +1922,12 @@ button {
 }
 
 .pay-option {
-  padding: 0.55rem 0.4rem;
+  min-height: 40px;
+  padding: 0.45rem 0.35rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--gold-42);
   font-size: 0.75rem;
   font-weight: 700;
-  transition: all 0.25s ease;
 }
 
 .pay-option.active {
@@ -1754,7 +1956,7 @@ button {
 .emi-table th,
 .emi-table td {
   text-align: left;
-  padding: 0.4rem 0.3rem;
+  padding: 0.42rem 0.3rem;
   border-bottom: 1px solid var(--gold-22);
 }
 
@@ -1775,7 +1977,7 @@ button {
 }
 
 /* ==========================================================================
-   SILK REVEAL ANIMATION & TOAST
+   SILK REVEAL & TOAST
    ========================================================================== */
 .silk-reveal {
   opacity: 0;
@@ -1791,9 +1993,9 @@ button {
 
 .toast {
   position: fixed;
-  bottom: 1.35rem;
+  bottom: calc(1.35rem + env(safe-area-inset-bottom));
   left: 50%;
-  transform: translate(-50%, 130%);
+  transform: translate(-50%, 140%);
   background-color: var(--crimson);
   color: var(--ivory);
   border: 1px solid var(--gold);
@@ -1801,10 +2003,12 @@ button {
   border-radius: var(--radius-pill);
   font-size: 0.82rem;
   font-weight: 600;
-  z-index: 120;
+  z-index: 130;
   opacity: 0;
   transition: transform 0.45s var(--ease-silk), opacity 0.45s var(--ease-silk);
   pointer-events: none;
+  max-width: 90%;
+  text-align: center;
 }
 
 .toast.show {
@@ -1813,7 +2017,7 @@ button {
 }
 
 /* ==========================================================================
-   RESPONSIVE BREAKPOINTS (MOBILE-FIRST FRIENDLY)
+   RESPONSIVE BREAKPOINTS (320px TO 2560px+)
    ========================================================================== */
 @media (max-width: 1024px) {
   .toolbar-row {
@@ -1825,17 +2029,23 @@ button {
   .product-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+  .saree-card.bento-featured {
+    grid-column: span 2;
+  }
   .ai-studio-grid {
     grid-template-columns: 1fr;
   }
 }
 
 @media (max-width: 860px) {
-  .nav-links {
+  .nav-links,
+  .hide-mobile,
+  .cmd-trigger kbd {
     display: none;
   }
   .hero-grid,
   .heritage-grid,
+  .faq-layout,
   .cta-banner,
   .qv-grid {
     grid-template-columns: 1fr;
@@ -1855,9 +2065,70 @@ button {
   .inv-actions {
     grid-column: span 2;
   }
+
+  /* Activate Thumb-Zone Mobile Bottom Nav Bar */
+  body {
+    padding-bottom: calc(68px + env(safe-area-inset-bottom));
+  }
+  .mobile-bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 75;
+    background-color: var(--ivory-94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--gold-42);
+    padding: 0.35rem 0.25rem calc(0.35rem + env(safe-area-inset-bottom));
+  }
+  .mob-nav-item {
+    min-height: 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.12rem;
+    font-size: 0.66rem;
+    font-weight: 700;
+    color: var(--crimson);
+  }
+  .mob-ico {
+    font-size: 1.05rem;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .toast {
+    bottom: calc(5.2rem + env(safe-area-inset-bottom));
+  }
 }
 
 @media (max-width: 580px) {
+  .nav-inner {
+    gap: 0.5rem;
+    padding-block: 0.65rem;
+  }
+  .brand-sub {
+    font-size: 0.56rem;
+    letter-spacing: 0.14em;
+  }
+  .nav-actions {
+    gap: 0.35rem;
+  }
+  .nav-actions .btn-xs {
+    padding: 0.35rem 0.62rem;
+    font-size: 0.7rem;
+  }
+  .hero-silk-art {
+    padding-bottom: 5.5rem;
+  }
+  .floating-caption {
+    right: 1.1rem;
+    bottom: 1.1rem;
+    padding: 0.5rem 0.8rem;
+  }
   .product-grid,
   .form-grid,
   .before-after-grid,
@@ -1866,12 +2137,21 @@ button {
   .milestones {
     grid-template-columns: 1fr;
   }
+  .saree-card.bento-featured,
   .form-field.span-2,
   .search-field {
     grid-column: span 1;
   }
+  .saree-card.bento-featured .card-silk-art,
+  .saree-card.bento-featured .saree-real-img {
+    aspect-ratio: 4 / 3;
+  }
   .toolbar-row {
     grid-template-columns: 1fr;
+  }
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
 
