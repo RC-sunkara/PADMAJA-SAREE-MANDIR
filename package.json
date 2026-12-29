@@ -1,0 +1,7 @@
+{
+  "name": "padmaja-saree-mandir",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Padmaja Saree Mandir storefront, Business OS demo, and Phase 2 serverless API scaffold."
+}
