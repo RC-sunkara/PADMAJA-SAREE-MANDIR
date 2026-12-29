@@ -56,10 +56,11 @@
 
       <nav class="nav-links" aria-label="Primary Navigation">
         <a href="#collections">Collections</a>
+        <a href="#custom-request">Custom Request</a>
         <a href="#heritage">30-Year Story</a>
-        <a href="#reviews">Patrons</a>
         <a href="#faq">FAQ</a>
         <a href="#video-drape">Video Drape</a>
+        <a href="#track" data-open-track>Track Order</a>
       </nav>
 
       <div class="nav-actions">
@@ -441,6 +442,81 @@
       </div>
     </section>
 
+    <!-- CUSTOM SOURCING / REQUIREMENT REQUEST -->
+    <section class="section req-section" id="custom-request">
+      <div class="container">
+        <div class="section-header silk-reveal">
+          <div>
+            <span class="section-kicker">06 / BESPOKE SOURCING</span>
+            <h2 class="section-title">Request a Specific Saree or Trousseau</h2>
+          </div>
+          <p class="section-desc">
+            Looking for a particular shade, wedding set, or sold-out weave? Share your requirement — Padmaja will match it from her studio or source it directly from the weavers.
+          </p>
+        </div>
+
+        <form class="req-form silk-reveal" id="customRequestForm">
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="crName">Full Name *</label>
+              <input type="text" id="crName" placeholder="Your Full Name" required />
+            </div>
+            <div class="form-field">
+              <label for="crPhone">WhatsApp / Mobile *</label>
+              <input type="tel" id="crPhone" placeholder="+91 / International WhatsApp" required />
+            </div>
+            <div class="form-field">
+              <label for="crOccasion">Occasion</label>
+              <select id="crOccasion">
+                <option value="Bridal Muhurtham">Bridal Muhurtham</option>
+                <option value="Reception">Reception</option>
+                <option value="Festive / Puja">Festive / Puja</option>
+                <option value="Matching Family Set">Matching Family Set</option>
+                <option value="Heritage Gifting">Heritage Gifting</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="crWeave">Preferred Weave</label>
+              <select id="crWeave">
+                <option value="Any Silk Weave">Any Silk Weave</option>
+                <option value="Kanchipuram">Kanchipuram</option>
+                <option value="Banarasi">Banarasi</option>
+                <option value="Pochampally">Pochampally</option>
+                <option value="Gadwal">Gadwal</option>
+                <option value="Chanderi">Chanderi</option>
+                <option value="Organza">Organza</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="crColor">Preferred Color / Border</label>
+              <input type="text" id="crColor" placeholder="e.g., Royal Crimson with Temple Zari" />
+            </div>
+            <div class="form-field">
+              <label for="crBudget">Max Budget (₹ INR)</label>
+              <input type="number" id="crBudget" min="0" step="500" placeholder="e.g., 45000" />
+            </div>
+            <div class="form-field">
+              <label for="crEventDate">Event Date (Optional)</label>
+              <input type="date" id="crEventDate" />
+            </div>
+            <div class="form-field">
+              <label for="crCity">Delivery City &amp; Country</label>
+              <input type="text" id="crCity" placeholder="e.g., Hyderabad / San Jose, USA" />
+            </div>
+            <div class="form-field span-2">
+              <label for="crNotes">Additional Details / Blouse Preference</label>
+              <textarea id="crNotes" rows="2" placeholder="Mention blouse stitching, fall &amp; pico, matching sarees, or video drape timing..."></textarea>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary zari-shimmer">
+              Send Sourcing Request to Padmaja →
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
     <!-- LIVE VIDEO DRAPE BOOKING CTA -->
     <section class="section cta-section" id="video-drape">
       <div class="container">
@@ -489,6 +565,9 @@
           </p>
         </div>
         <div class="studio-header-actions">
+          <button type="button" class="btn btn-outline btn-sm alerts-trigger" id="openAlertsBtn" aria-label="Open order and dues alerts">
+            Alerts <span class="alerts-badge" id="alertsBadge" hidden>0</span>
+          </button>
           <button type="button" class="btn btn-outline btn-sm" id="lockStudioBtn">
             Lock Studio
           </button>
@@ -523,24 +602,57 @@
 
       <!-- Studio Workspace Tabs -->
       <div class="studio-tabs" role="tablist" aria-label="Seller Studio sections">
-        <button type="button" class="studio-tab-btn active" role="tab" id="tabInventoryBtn" aria-selected="true" aria-controls="studioInventoryTab" data-studio-tab="inventory">
-          1. Live Inventory Manager
+        <button type="button" class="studio-tab-btn active" role="tab" id="tabOverviewBtn" aria-selected="true" aria-controls="studioOverviewTab" data-studio-tab="overview">
+          Overview
+        </button>
+        <button type="button" class="studio-tab-btn" role="tab" id="tabOrdersBtn" aria-selected="false" aria-controls="studioOrdersTab" data-studio-tab="orders">
+          Orders
+        </button>
+        <button type="button" class="studio-tab-btn" role="tab" id="tabCustomersBtn" aria-selected="false" aria-controls="studioCustomersTab" data-studio-tab="customers">
+          Khata / Ledger
+        </button>
+        <button type="button" class="studio-tab-btn" role="tab" id="tabDuesBtn" aria-selected="false" aria-controls="studioDuesTab" data-studio-tab="dues">
+          Pending Dues
+        </button>
+        <button type="button" class="studio-tab-btn" role="tab" id="tabInventoryBtn" aria-selected="false" aria-controls="studioInventoryTab" data-studio-tab="inventory">
+          Inventory
         </button>
         <button type="button" class="studio-tab-btn" role="tab" id="tabAddEditBtn" aria-selected="false" aria-controls="studioFormTab" data-studio-tab="form">
-          2. Add / Edit Saree
+          Add / Edit Saree
+        </button>
+        <button type="button" class="studio-tab-btn" role="tab" id="tabRequirementsBtn" aria-selected="false" aria-controls="studioRequirementsTab" data-studio-tab="requirements">
+          Requirements
+        </button>
+        <button type="button" class="studio-tab-btn" role="tab" id="tabAnalyticsBtn" aria-selected="false" aria-controls="studioAnalyticsTab" data-studio-tab="analytics">
+          Analytics
         </button>
         <button type="button" class="studio-tab-btn" role="tab" id="tabAiBtn" aria-selected="false" aria-controls="studioAiTab" data-studio-tab="ai">
-          3. AI Model Pose Studio
+          AI Pose Studio
+        </button>
+        <button type="button" class="studio-tab-btn" role="tab" id="tabSettingsBtn" aria-selected="false" aria-controls="studioSettingsTab" data-studio-tab="settings">
+          Settings &amp; Backup
         </button>
       </div>
 
-      <!-- TAB 1: INVENTORY MANAGER -->
-      <div class="studio-panel" id="studioInventoryTab" role="tabpanel" aria-labelledby="tabInventoryBtn">
+      <!-- BUSINESS TABS -->
+      <div class="studio-panel" id="studioOverviewTab" role="tabpanel" aria-labelledby="tabOverviewBtn"></div>
+      <div class="studio-panel" id="studioOrdersTab" role="tabpanel" aria-labelledby="tabOrdersBtn" hidden></div>
+      <div class="studio-panel" id="studioCustomersTab" role="tabpanel" aria-labelledby="tabCustomersBtn" hidden></div>
+      <div class="studio-panel" id="studioDuesTab" role="tabpanel" aria-labelledby="tabDuesBtn" hidden></div>
+      <div class="studio-panel" id="studioRequirementsTab" role="tabpanel" aria-labelledby="tabRequirementsBtn" hidden></div>
+      <div class="studio-panel" id="studioAnalyticsTab" role="tabpanel" aria-labelledby="tabAnalyticsBtn" hidden></div>
+      <div class="studio-panel" id="studioSettingsTab" role="tabpanel" aria-labelledby="tabSettingsBtn" hidden></div>
+
+      <!-- TAB: INVENTORY MANAGER -->
+      <div class="studio-panel" id="studioInventoryTab" role="tabpanel" aria-labelledby="tabInventoryBtn" hidden>
         <div class="panel-topbar">
           <h2>All Saree Listings</h2>
-          <button type="button" class="btn btn-primary btn-sm zari-shimmer" id="jumpToAddBtn">
-            + Add New Saree
-          </button>
+          <div class="biz-btn-row">
+            <button type="button" class="btn btn-outline btn-sm" id="openStockLogsBtn">Stock Logs</button>
+            <button type="button" class="btn btn-primary btn-sm zari-shimmer" id="jumpToAddBtn">
+              + Add New Saree
+            </button>
+          </div>
         </div>
         <div class="inventory-list" id="sellerInventoryList"></div>
       </div>
@@ -595,8 +707,13 @@
             </div>
 
             <div class="form-field">
-              <label for="sareePrice">Price in INR (₹) *</label>
+              <label for="sareePrice">Selling Price in INR (₹) *</label>
               <input type="number" id="sareePrice" min="1000" step="1" placeholder="e.g., 38500" required />
+            </div>
+
+            <div class="form-field">
+              <label for="sareeCostPrice">Cost Price in INR (₹, Private for Profit)</label>
+              <input type="number" id="sareeCostPrice" min="0" step="1" placeholder="Optional, e.g., 26000" />
             </div>
 
             <div class="form-field">
@@ -758,13 +875,15 @@
       </div>
 
       <div>
-        <h3 class="footer-heading">Storefront</h3>
+        <h3 class="footer-heading">Storefront &amp; Policies</h3>
         <ul class="footer-links">
           <li><a href="#collections">Curated Edit</a></li>
-          <li><a href="#heritage">Our 30-Year Story</a></li>
-          <li><a href="#reviews">Patron Stories</a></li>
-          <li><a href="#faq">FAQ</a></li>
-          <li><a href="#video-drape">Live Video Drape</a></li>
+          <li><a href="#custom-request">Custom Request</a></li>
+          <li><a href="#track" data-open-track>Track Order</a></li>
+          <li><a href="#shipping" data-policy="shipping">Shipping &amp; Delivery</a></li>
+          <li><a href="#returns" data-policy="returns">Returns &amp; Exchange</a></li>
+          <li><a href="#care" data-policy="care">Silk Care Guide</a></li>
+          <li><a href="#privacy" data-policy="privacy">Privacy &amp; Demo Notice</a></li>
         </ul>
       </div>
 
@@ -979,9 +1098,35 @@
         <input type="email" id="custEmail" placeholder="Email Address (for invoice) *" required />
         <textarea id="custAddress" rows="2" placeholder="Full Delivery Address, City, PIN/ZIP &amp; Country *" required></textarea>
 
-        <h3 class="checkout-step-title">2. Payment Method</h3>
+        <h3 class="checkout-step-title">2. Delivery &amp; Finishing Options</h3>
+        <div class="delivery-grid" id="deliveryMethodGroup">
+          <label class="delivery-option">
+            <input type="radio" name="deliveryMethod" value="pickup" />
+            <span><strong>Home Studio Pickup</strong><small>Free • By appointment</small></span>
+          </label>
+          <label class="delivery-option">
+            <input type="radio" name="deliveryMethod" value="local" />
+            <span><strong>Local City Express</strong><small>Same / next day</small></span>
+          </label>
+          <label class="delivery-option">
+            <input type="radio" name="deliveryMethod" value="india" checked />
+            <span><strong>Pan-India Insured Courier</strong><small>3–5 business days</small></span>
+          </label>
+          <label class="delivery-option">
+            <input type="radio" name="deliveryMethod" value="international" />
+            <span><strong>International DHL / FedEx</strong><small>5–8 days worldwide</small></span>
+          </label>
+        </div>
+
+        <div class="addon-group" id="checkoutAddonsGroup">
+          <label class="checkbox-inline"><input type="checkbox" name="checkoutAddon" value="fallPico" /><span>Fall &amp; Pico Finishing (+₹350)</span></label>
+          <label class="checkbox-inline"><input type="checkbox" name="checkoutAddon" value="blouseStitch" /><span>Custom Blouse Stitching (+₹1,800)</span></label>
+          <label class="checkbox-inline"><input type="checkbox" name="checkoutAddon" value="giftBox" /><span>Heirloom Bridal Gift Box (+₹450)</span></label>
+        </div>
+
+        <h3 class="checkout-step-title">3. Payment Method</h3>
         <div class="payment-switcher" id="paymentMethodGroup">
-          <button type="button" class="pay-option active" data-method="UPI">UPI</button>
+          <button type="button" class="pay-option active" data-method="UPI">UPI QR</button>
           <button type="button" class="pay-option" data-method="Card">Card</button>
           <button type="button" class="pay-option" data-method="EMI">EMI</button>
           <button type="button" class="pay-option" data-method="Payment Link">Pay Link</button>
@@ -989,7 +1134,9 @@
         </div>
         <div class="payment-details-box" id="paymentDetailsBox"></div>
 
-        <div class="summary-row summary-total" style="margin-top: 0.75rem;">
+        <div class="checkout-breakdown" id="checkoutBreakdown"></div>
+
+        <div class="summary-row summary-total" style="margin-top: 0.5rem;">
           <span>Payable Amount</span>
           <strong id="checkoutTotalDisplay">₹0</strong>
         </div>
@@ -1009,9 +1156,41 @@
     </div>
   </aside>
 
+  <!-- Business Modal (Khata, Bills, Payments, QR, Policies, Order Tracking, Stock Logs) -->
+  <div class="modal-backdrop" id="bizBackdrop" hidden></div>
+  <div class="modal-dialog biz-modal" id="bizModal" role="dialog" aria-modal="true" aria-labelledby="bizModalTitle" hidden>
+    <div class="biz-modal-head">
+      <h2 id="bizModalTitle">Details</h2>
+      <button type="button" class="icon-close" id="closeBizModalBtn" aria-label="Close dialog">×</button>
+    </div>
+    <div id="bizModalBody"></div>
+  </div>
+
+  <!-- Alerts Slide-Out Drawer -->
+  <div class="drawer-backdrop" id="alertsBackdrop" hidden></div>
+  <aside class="cart-drawer" id="alertsDrawer" role="dialog" aria-modal="true" aria-label="Business Alerts" aria-hidden="true" hidden>
+    <div class="drawer-header">
+      <div>
+        <span class="section-kicker">LIVE NOTIFICATIONS</span>
+        <h2>Studio Alerts</h2>
+      </div>
+      <button type="button" class="icon-close" id="closeAlertsBtn" aria-label="Close alerts">×</button>
+    </div>
+    <div class="drawer-body" id="alertsDrawerList"></div>
+    <div class="drawer-footer">
+      <button type="button" class="btn btn-outline full-width" id="markAlertsReadBtn">Mark All as Read</button>
+    </div>
+  </aside>
+
+  <!-- Printable Document Sheet (Bill / Ledger Statement / Saree Tag) -->
+  <div id="printSheet" class="print-sheet" hidden></div>
+
   <!-- Floating Silk Toast Notification -->
   <div class="toast" id="silkToast" role="status" aria-live="polite"></div>
 
+  <script src="js/qr.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/studio-business.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

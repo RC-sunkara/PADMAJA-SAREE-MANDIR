@@ -1,6 +1,8 @@
 # Padmaja Saree Mandir
 
-A 360° luxury Indian silk saree storefront and PIN-protected **Seller Studio** prototype—built for Padmaja's 30-year home-based curation business (Est. 1996).
+A 360° luxury Indian silk saree storefront and complete **Online Saree Business OS** (Customer Khata/Ledger, Bills, Pending Dues, Dynamic UPI QR, Delivery Options, Alerts, Custom Requirements, Inventory, Sales Analytics, AI Model Pose Studio, and Print Engine)—built for Padmaja's 30-year home-based curation business (Est. 1996).
+
+> **Demo Notice:** This live site runs in **Phase 1 Demo Mode** using `localStorage` and **100% synthetic demo data**. Never enter real customer ledgers, credit balances, bank details, or card numbers until connected to the private Phase 2 backend (`backend/supabase-schema.sql`).
 
 ## Design System — Strict 3-Color 60-30-10 Rule
 | Proportion | Name | Hex | Usage |
@@ -12,47 +14,31 @@ A 360° luxury Indian silk saree storefront and PIN-protected **Seller Studio** 
 - **Typography:** `Cormorant Garamond` (Display Serif) + `Plus Jakarta Sans` (Body Sans)
 - **Motion:** Fluid `IntersectionObserver` silk reveals, trust bar count-up animation, zari-gold hover shimmer, hero ambient drift & subtle mouse parallax, skeleton loading transitions, and slide-out drawer animations—all respecting `prefers-reduced-motion`.
 
+## Project Architecture (Zero-Build, GitHub Pages Ready)
+- `index.html` — Storefront, Custom Sourcing form, Policies, Track Order modal, expanded 10-tab Seller Studio, Alerts drawer, and Print Sheet
+- `style.css` — Strict 3-color design system + responsive tables/charts + `@media print` A4 bill/statement/tag styling
+- `js/qr.js` — Zero-dependency local ISO/IEC 18004 QR generator (SVG + PNG download) & `upi://pay` deep-link builder
+- `js/store.js` — Repository data layer (`localStorage`), append-only Khata ledger math, FIFO aging, totals/GST/delivery calculator, analytics engine, CSV export (formula-injection safe), and JSON backup/restore
+- `js/studio-business.js` — Seller Studio business tabs, Alerts drawer, Dynamic UPI QR checkout panel, printable Bills/Statements/QR Tags, Track Order & Policy modals
+- `script.js` — Storefront catalog, filters, Command Palette (`Ctrl+K`), Wishlist/Bag/Checkout integration, Inventory CRUD, and AI Model Pose Studio
+- `backend/supabase-schema.sql` & `backend/README.md` — Phase 2 production Postgres schema, Row-Level Security (RLS), and serverless/cron blueprint
+
 ## Features Included
 ### Customer Storefront
-- Editorial Hero + animated Trust Bar (`30+` Years of Trust, `12+` Weaving Clusters, `100%` Authentic Weaves, Global Delivery)
-- Bento-style modular product grid with a featured highlight card and Curator's Promise story tile
-- **Command Palette (`Ctrl+K` / `⌘K`)** for instant search across weaves, SKUs, and quick actions (currency switch, video drape booking, Seller Studio)
-- Live Search + Visual **Weave Filter Thumbnail Strip** (`All`, `Kanchipuram`, `Banarasi`, `Pochampally`, `Gadwal`, `Chanderi`, `Organza`) synced with dropdown Filters (Weave, Occasion, Price Range, In-Stock Only) + Sort
-- Watermark-free sample silk photography in `images/` for the Hero, Home Studio, and all 6 weave categories (plus a real Flat-Lay ↔ Draped Hero photo toggle on `PSM-KAN-001`)
-- **Flat-Lay / Model Pose** instant photo switcher on every saree card & Quick-View modal
-- **INR / USD** live currency toggle across cards, Quick View, bag, wishlist, checkout, confirmation, and Seller Studio
-- Shareable saree links with WhatsApp sharing and `#saree-<id>` deep-link support into Quick View
-- Stock validation preventing overselling (excluding `Draft` and `Sold Out` listings from cart & checkout)
-- Wishlist (Saved Treasures) + Slide-Out Shopping Bag with touch swipe-to-close
-- Interactive **Accordion FAQ**, Patron Reviews, and **30-Year Story** section
-- **Thumb-zone mobile bottom navigation bar** (Home, Search, Saved, Bag, Drape) with safe-area padding
-- Demo Checkout with **UPI, Card, EMI (3/6/9/12-month live breakdown), Payment Link, and WhatsApp Order**
-- Live WhatsApp Video Drape booking form & Order Confirmation summary
+- Editorial Hero, Trust Bar, Bento grid, watermark-free sample weave photos (`images/`), visual **Weave Filter Thumbnail Strip**, and Flat-Lay / Model Pose toggle (`PSM-KAN-001` swaps between real flat-lay & draped hero photos)
+- **Command Palette (`Ctrl+K` / `⌘K`)** — searches sarees (and customers/bills when Seller Studio is unlocked!)
+- **INR / USD** live currency toggle, shareable `#saree-<id>` deep links, Wishlist, Slide-Out Bag, FAQ, and 30-Year Story
+- **Delivery & Finishing Options** — Home Studio Pickup, Local Express, Pan-India Insured Courier, International DHL/FedEx + Fall & Pico, Custom Blouse Stitching, and Heirloom Gift Box
+- **Simplified Dynamic UPI QR Payments** — locally generated exact-amount `upi://pay` QR code, Copy UPI ID, mobile `Open UPI App`, and UTR verification submission (plus Card / EMI 3-6-9-12 mo / Pay Link / WhatsApp; auto-switches to international notice in USD)
+- **Custom Sourcing Request** form, **Track Order** modal (demo: `PSM-B-2026-002` / `9000011003`), and **Policy modals** (Shipping, Silk Care, Returns, Privacy/Demo)
 
-### Seller Studio (PIN-Protected Demo Workspace)
-- Click **Seller Studio** in the top bar and enter demo PIN **`1996`** (stored in `sessionStorage` until locked)
-- Live KPI Dashboard (Total Sarees, Published Live, Low Stock Alerts, Sold Out)
-- Full CRUD inventory manager with `+` / `-` stock buttons, one-click Publish / Mark Sold Out, and synced stock ↔ status controls
-- Drag-and-drop / phone camera photo upload with automatic client-side image compression
-- **AI Model Pose Studio** workflow with cover-fit framing, before/after comparison, and mandatory **Human Quality Check** approval gate before publishing (ready to connect to a secure serverless endpoint `/api/ai-pose`)
-- All demo edits persist locally in `localStorage` (`psm_sarees_v4` for catalog + `psm_*_v3` for bag/wishlist/currency) with a one-click **Reset Demo Data** action
+### Seller Studio (Demo PIN: `1996`)
+- **Live Alerts Drawer** (unread badge): pending UPI verifications, overdue ledger dues, low stock, new orders, custom requests
+- **Overview**, **Orders & Payment Verification** (UTR confirm/reject, status pipeline, tracking, WhatsApp update, Print Bill)
+- **Customer Khata / Ledger Books** (append-only Debit/Credit running balance, carry-forward Opening Balance, New Offline/Phone Bill, Partial/Full Payments, printable statements, inline Due UPI QR)
+- **Pending Dues & Reminders** (aging buckets `60+d`, `31–60d`, `1–30d`, `Due Soon`, `Current`, tone picker, one-tap WhatsApp reminders with daily tracking)
+- **Inventory & Stock Logs** (COGS/cost price, QR Tag print, `+`/`-` stock movement log), **Requirements Board** (convert request to bill), **Sales Analytics** (pure SVG charts, time ranges, est. gross profit, slow-moving stock, CA CSV exports)
+- **AI Model Pose Studio** (with Human Quality Check gate) and **Settings & Backup** (editable UPI/bank/GST/shipping/add-ons, JSON Backup/Restore, Inventory CSV Export)
 
-## How to Preview Locally
-1. Open `index.html` directly in Chrome, Edge, or any modern browser — or serve this folder locally (e.g., `npx serve .` or `python -m http.server 8080`).
-2. Press **`Ctrl+K` / `⌘K`** to open the Command Palette, or click **₹ INR / $ USD** to test live currency & EMI conversion.
-3. Click **Seller Studio** and enter demo PIN **`1996`** to manage inventory, upload photos, and test the AI Model Pose preview workflow.
-
-## Production Go-Live Roadmap
-Right now this is a complete front-end prototype using `localStorage` and `sessionStorage`. To launch for real customers and payments:
-
-| Step | Purpose | Recommended Tool |
-| :--- | :--- | :--- |
-| **1. Database & Seller Auth** | Shared real-time inventory + replace demo PIN `1996` with real auth (Magic Link / WhatsApp OTP) | Supabase or Firebase |
-| **2. Cloud Photo Storage** | Fast WebP-optimized saree photography (plus replace `images/hero-saree.jpg` and `images/padmaja-portrait.jpg`) | Cloudinary or AWS S3 |
-| **3. Secure AI Try-On Backend** | Run `generateAIModelImage()` via `/api/ai-pose` without exposing API keys | Vercel / Netlify Serverless Function |
-| **4. Live Payments & EMI** | Real UPI, Indian/International Cards, 3/6/9/12-month EMI + webhooks | Razorpay or Stripe |
-| **5. WhatsApp Business** | Update `CONFIG.whatsappNumber` in `script.js` | WhatsApp Business App |
-| **6. Hosting & Custom Domain** | Global HTTPS hosting (`padmajasareemandir.com`) | Netlify / Vercel + Cloudflare/Namecheap |
-
-## License / Ownership
-Created for Padmaja Saree Mandir. Demo data and simulated checkout/AI previews are included for safe testing.
+## Production Go-Live Roadmap (Phase 2)
+See [`backend/README.md`](backend/README.md) and [`backend/supabase-schema.sql`](backend/supabase-schema.sql) to move off demo `localStorage` onto private Supabase Postgres + RLS + Auth + Razorpay/Stripe webhooks + automated 9 AM IST due digests.

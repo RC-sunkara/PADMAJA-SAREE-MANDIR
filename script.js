@@ -675,9 +675,13 @@ function renderCmdResults(query) {
 
   const quickActions = [
     { label: `Switch Currency (${state.currency === "INR" ? "INR → USD" : "USD → INR"})`, tag: "ACTION", action: "currency" },
+    { label: "Track Order Status", tag: "ORDER", action: "track" },
     { label: "Book Live WhatsApp Video Drape", tag: "CONCIERGE", action: "drape" },
     { label: "Open Padmaja’s Seller Studio", tag: "ADMIN", action: "studio" },
   ].filter((a) => !q || a.label.toLowerCase().includes(q));
+
+  const bizEntities =
+    state.sellerUnlocked && window.PSMBusiness ? window.PSMBusiness.searchBusinessEntities(q) : [];
 
   const rows = [
     ...matchingSarees.map(
@@ -685,6 +689,14 @@ function renderCmdResults(query) {
       <button type="button" class="cmd-row" data-cmd-saree="${escapeHTML(s.id)}">
         <span><strong>${escapeHTML(s.name)}</strong><br /><small>${escapeHTML(s.weave)} • ${escapeHTML(s.sku)}</small></span>
         <strong>${formatPrice(s.priceInr)}</strong>
+      </button>
+    `
+    ),
+    ...bizEntities.map(
+      (b) => `
+      <button type="button" class="cmd-row" data-cmd-biz="${escapeHTML(b.kind)}" data-cmd-biz-id="${escapeHTML(b.id)}">
+        <span><strong>${escapeHTML(b.label)}</strong><br /><small>${escapeHTML(b.sub)}</small></span>
+        <small>${escapeHTML(b.kind.toUpperCase())}</small>
       </button>
     `
     ),
@@ -712,11 +724,19 @@ cmdResults.addEventListener("click", (e) => {
     openQuickView(sareeBtn.dataset.cmdSaree);
     return;
   }
+  const bizBtn = e.target.closest("[data-cmd-biz]");
+  if (bizBtn && window.PSMBusiness) {
+    closeCmdPalette();
+    setSellerMode(true);
+    window.PSMBusiness.openEntityFromCmd(bizBtn.dataset.cmdBiz, bizBtn.dataset.cmdBizId);
+    return;
+  }
   const actBtn = e.target.closest("[data-cmd-action]");
   if (!actBtn) return;
   closeCmdPalette();
   const act = actBtn.dataset.cmdAction;
   if (act === "currency") toggleCurrency();
+  if (act === "track" && window.PSMBusiness) window.PSMBusiness.openTrackOrderModal();
   if (act === "drape") {
     setSellerMode(false, "video-drape");
   }
@@ -1162,6 +1182,40 @@ document.getElementById("proceedToCheckoutBtn").addEventListener("click", () => 
 });
 document.getElementById("backToBagBtn").addEventListener("click", () => switchDrawerPanel("bag"));
 
+function getSelectedDeliveryMethod() {
+  const r = document.querySelector('input[name="deliveryMethod"]:checked');
+  return r ? r.value : "india";
+}
+
+function getSelectedCheckoutAddons() {
+  return [...document.querySelectorAll('input[name="checkoutAddon"]:checked')].map((el) => el.value);
+}
+
+function getCheckoutTotals() {
+  const { validItems, totalInr: subtotalInr } = getCartDetails();
+  if (!window.PSMStore) {
+    return { validItems, subtotalInr, deliveryFeeInr: 0, addonsFeeInr: 0, gstAmountInr: 0, totalInr: subtotalInr, deliveryMethod: "india", addons: [] };
+  }
+  const deliveryMethod = getSelectedDeliveryMethod();
+  const addons = getSelectedCheckoutAddons();
+  const totals = window.PSMStore.computeOrderTotals({ subtotalInr, deliveryMethod, addons });
+  return { validItems, deliveryMethod, addons, ...totals };
+}
+
+function renderCheckoutBreakdown(totals) {
+  const el = document.getElementById("checkoutBreakdown");
+  if (!el) return;
+  el.innerHTML = `
+    <div class="summary-row"><span>Sarees Subtotal</span><span>${formatPrice(totals.subtotalInr)}</span></div>
+    <div class="summary-row"><span>Delivery (${escapeHTML(totals.deliveryMethod)})</span><span>${totals.deliveryFeeInr ? formatPrice(totals.deliveryFeeInr) : "Complimentary"}</span></div>
+    ${totals.addonsFeeInr ? `<div class="summary-row"><span>Finishing Add-ons</span><span>${formatPrice(totals.addonsFeeInr)}</span></div>` : ""}
+    ${totals.gstAmountInr ? `<div class="summary-row"><span>GST</span><span>${formatPrice(totals.gstAmountInr)}</span></div>` : ""}
+  `;
+}
+
+document.getElementById("deliveryMethodGroup")?.addEventListener("change", renderPaymentDetails);
+document.getElementById("checkoutAddonsGroup")?.addEventListener("change", renderPaymentDetails);
+
 document.getElementById("paymentMethodGroup").addEventListener("click", (e) => {
   const btn = e.target.closest(".pay-option");
   if (!btn) return;
@@ -1172,16 +1226,29 @@ document.getElementById("paymentMethodGroup").addEventListener("click", (e) => {
 
 function renderPaymentDetails() {
   const box = document.getElementById("paymentDetailsBox");
-  const { totalInr } = getCartDetails();
+  const totals = getCheckoutTotals();
+  const totalInr = totals.totalInr;
+  renderCheckoutBreakdown(totals);
   document.getElementById("checkoutTotalDisplay").textContent = formatPrice(totalInr);
 
   const method = state.activePaymentMethod;
   if (method === "UPI") {
-    box.innerHTML = `
-      <strong>Instant UPI (GPay / PhonePe / Paytm / BHIM)</strong>
-      <input type="text" placeholder="Enter UPI ID (e.g., name@okaxis) — Demo only" />
-      <small>Production hook: Trigger Razorpay UPI Intent / QR Checkout.</small>
-    `;
+    if (window.PSMBusiness && window.PSMQR && state.currency === "INR") {
+      box.innerHTML = window.PSMBusiness.renderCheckoutUpiPanel(totalInr, "PSM-CHECKOUT");
+    } else if (state.currency === "USD") {
+      box.innerHTML = `
+        <strong>International Payment Note</strong>
+        <p>UPI QR works with Indian bank accounts. For USD cards, please pick <strong>Card</strong> or <strong>Pay Link</strong> — or switch back to INR if paying via an Indian UPI app.</p>
+        <button type="button" class="btn btn-outline btn-xs" id="switchToInrUpiBtn">Switch to INR UPI QR</button>
+      `;
+      document.getElementById("switchToInrUpiBtn")?.addEventListener("click", toggleCurrency);
+    } else {
+      box.innerHTML = `
+        <strong>Instant UPI (GPay / PhonePe / Paytm / BHIM)</strong>
+        <input type="text" placeholder="Enter UPI ID (e.g., name@okaxis) — Demo only" />
+        <small>Production hook: Trigger Razorpay UPI Intent / QR Checkout.</small>
+      `;
+    }
   } else if (method === "Card") {
     box.innerHTML = `
       <strong>Indian &amp; International Credit / Debit Cards</strong>
@@ -1236,7 +1303,8 @@ function renderPaymentDetails() {
 
 document.getElementById("checkoutForm").addEventListener("submit", (e) => {
   e.preventDefault();
-  const { validItems, totalInr } = getCartDetails();
+  const totals = getCheckoutTotals();
+  const { validItems } = totals;
   if (validItems.length === 0) return;
 
   const customer = {
@@ -1250,16 +1318,47 @@ document.getElementById("checkoutForm").addEventListener("submit", (e) => {
     return;
   }
 
+  const utRef = document.getElementById("checkoutUtrInput")?.value.trim() || "";
+  const isUpiVerify = state.activePaymentMethod === "UPI" && state.currency === "INR";
+
   validItems.forEach(({ saree, qty }) => {
     saree.stock = Math.max(0, Number(saree.stock) - qty);
     saree.status = deriveStatus(saree.stock, saree.status);
+    if (window.PSMStore) {
+      window.PSMStore.addStockLog({ sareeId: saree.id, sku: saree.sku, delta: -qty, reason: `Online order (${customer.name})` });
+    }
   });
   saveToStorage(CONFIG.storageKeys.sarees, state.sarees);
 
-  const orderId = `PSM-${Date.now().toString().slice(-6)}`;
+  let orderId = `PSM-${Date.now().toString().slice(-6)}`;
+  if (window.PSMStore) {
+    const created = window.PSMStore.createBillAndOrder({
+      customer,
+      channel: "ONLINE",
+      items: validItems.map(({ saree, qty }) => ({
+        sareeId: saree.id,
+        sku: saree.sku,
+        name: saree.name,
+        weave: saree.weave,
+        qty,
+        rateInr: saree.priceInr,
+      })),
+      deliveryMethod: totals.deliveryMethod,
+      addons: totals.addons,
+      initialPaidInr: isUpiVerify || state.activePaymentMethod === "WhatsApp" ? 0 : totals.totalInr,
+      paymentMode: state.activePaymentMethod === "EMI" ? `EMI (${state.selectedEmiMonths} Mo)` : state.activePaymentMethod,
+      utRef,
+      paymentPendingVerification: isUpiVerify,
+      notes: isUpiVerify ? "Online checkout via dynamic UPI QR — awaiting UTR verification." : "Online storefront order",
+    });
+    orderId = created.order.billNo;
+  }
+
   const paymentSummary =
     state.activePaymentMethod === "EMI"
       ? `EMI (${state.selectedEmiMonths} Months)`
+      : isUpiVerify
+      ? "UPI QR (Pending Verification)"
       : state.activePaymentMethod;
 
   state.lastOrder = {
@@ -1271,7 +1370,7 @@ document.getElementById("checkoutForm").addEventListener("submit", (e) => {
       qty,
       lineInr: saree.priceInr * qty,
     })),
-    totalInr,
+    totalInr: totals.totalInr,
     paymentSummary,
   };
 
@@ -1281,12 +1380,14 @@ document.getElementById("checkoutForm").addEventListener("submit", (e) => {
   updateCounters();
   renderStorefront(false);
   renderSellerDashboard();
+  if (window.PSMBusiness) window.PSMBusiness.updateAlertsBadge();
   renderOrderConfirmation(state.lastOrder);
   switchDrawerPanel("confirmation");
-  showToast(`Demo Order ${orderId} confirmed!`);
+  showToast(`Demo Order ${orderId} submitted!`);
 
   if (state.activePaymentMethod === "Payment Link") {
-    window.open(CONFIG.paymentLinkUrl, "_blank", "noopener,noreferrer");
+    const payUrl = (window.PSMStore && window.PSMStore.db.settings.paymentLinkUrl) || CONFIG.paymentLinkUrl;
+    window.open(payUrl, "_blank", "noopener,noreferrer");
   }
 });
 
@@ -1469,9 +1570,16 @@ document.querySelectorAll('.nav-links a[href^="#"], .footer-links a[href^="#"]')
 // Seller Tabs
 const studioTabBtns = document.querySelectorAll(".studio-tab-btn");
 const studioPanels = {
+  overview: document.getElementById("studioOverviewTab"),
+  orders: document.getElementById("studioOrdersTab"),
+  customers: document.getElementById("studioCustomersTab"),
+  dues: document.getElementById("studioDuesTab"),
   inventory: document.getElementById("studioInventoryTab"),
   form: document.getElementById("studioFormTab"),
+  requirements: document.getElementById("studioRequirementsTab"),
+  analytics: document.getElementById("studioAnalyticsTab"),
   ai: document.getElementById("studioAiTab"),
+  settings: document.getElementById("studioSettingsTab"),
 };
 
 function switchStudioTab(tabKey) {
@@ -1480,11 +1588,23 @@ function switchStudioTab(tabKey) {
     btn.classList.toggle("active", isActive);
     btn.setAttribute("aria-selected", String(isActive));
   });
-  Object.entries(studioPanels).forEach(([k, panel]) => (panel.hidden = k !== tabKey));
+  Object.entries(studioPanels).forEach(([k, panel]) => {
+    if (panel) panel.hidden = k !== tabKey;
+  });
   if (tabKey === "ai") populateAiSareeDropdown();
+  if (window.PSMBusiness) {
+    if (tabKey === "overview") window.PSMBusiness.renderOverviewTab();
+    if (tabKey === "orders") window.PSMBusiness.renderOrdersTab();
+    if (tabKey === "customers") window.PSMBusiness.renderCustomersTab();
+    if (tabKey === "dues") window.PSMBusiness.renderDuesTab();
+    if (tabKey === "requirements") window.PSMBusiness.renderRequirementsTab();
+    if (tabKey === "analytics") window.PSMBusiness.renderAnalyticsTab();
+    if (tabKey === "settings") window.PSMBusiness.renderSettingsTab();
+  }
 }
 
 studioTabBtns.forEach((btn) => btn.addEventListener("click", () => switchStudioTab(btn.dataset.studioTab)));
+document.getElementById("openStockLogsBtn")?.addEventListener("click", () => window.PSMBusiness?.openStockLogModal(""));
 document.getElementById("jumpToAddBtn").addEventListener("click", () => {
   resetSareeForm();
   switchStudioTab("form");
@@ -1525,6 +1645,7 @@ function renderSellerDashboard() {
             <button type="button" class="qty-btn" data-inv-inc="${escapeHTML(s.id)}" aria-label="Increase stock">+</button>
           </div>
           <div class="inv-actions">
+            <button type="button" class="btn btn-outline btn-xs" data-inv-tag="${escapeHTML(s.id)}">QR Tag</button>
             <button type="button" class="btn btn-outline btn-xs" data-inv-toggle="${escapeHTML(s.id)}">
               ${isSold || s.status === "Draft" ? "Publish" : "Mark Sold Out"}
             </button>
@@ -1542,6 +1663,13 @@ document.getElementById("sellerInventoryList").addEventListener("click", (e) => 
   if (dec) return adjustSellerStock(dec.dataset.invDec, -1);
   const inc = e.target.closest("[data-inv-inc]");
   if (inc) return adjustSellerStock(inc.dataset.invInc, 1);
+
+  const tagBtn = e.target.closest("[data-inv-tag]");
+  if (tagBtn && window.PSMBusiness) {
+    const s = state.sarees.find((item) => item.id === tagBtn.dataset.invTag);
+    if (s) window.PSMBusiness.printSareeTag(s);
+    return;
+  }
 
   const toggle = e.target.closest("[data-inv-toggle]");
   if (toggle) {
@@ -1587,6 +1715,9 @@ function adjustSellerStock(sareeId, delta) {
   if (!s) return;
   s.stock = Math.max(0, Number(s.stock) + delta);
   s.status = deriveStatus(s.stock, s.status === "Draft" ? "Draft" : "In Stock");
+  if (window.PSMStore) {
+    window.PSMStore.addStockLog({ sareeId: s.id, sku: s.sku, delta, reason: "Manual Seller Studio adjustment" });
+  }
   persistAndSyncAll();
 }
 
@@ -1598,6 +1729,11 @@ function persistAndSyncAll() {
   renderBagPanel();
   renderWishlistPanel();
   updateCounters();
+  if (window.PSMBusiness) {
+    window.PSMBusiness.updateAlertsBadge();
+    if (!studioPanels.overview?.hidden) window.PSMBusiness.renderOverviewTab();
+    if (!studioPanels.analytics?.hidden) window.PSMBusiness.renderAnalyticsTab();
+  }
   if (!studioPanels.ai.hidden) populateAiSareeDropdown();
   return saved;
 }
@@ -1712,6 +1848,8 @@ function loadSareeIntoForm(sareeId) {
   document.getElementById("sareeRegion").value = s.region;
   document.getElementById("sareeOccasion").value = s.occasion;
   document.getElementById("sareePrice").value = s.priceInr;
+  const costEl = document.getElementById("sareeCostPrice");
+  if (costEl) costEl.value = s.costPriceInr || "";
   document.getElementById("sareeStock").value = s.stock;
   document.getElementById("sareeStatus").value = s.status;
   document.getElementById("sareeDesc").value = s.description;
@@ -1752,6 +1890,7 @@ document.getElementById("sareeForm").addEventListener("submit", (e) => {
     region: document.getElementById("sareeRegion").value.trim(),
     occasion: document.getElementById("sareeOccasion").value,
     priceInr,
+    costPriceInr: Math.max(0, Math.round(Number(document.getElementById("sareeCostPrice")?.value) || 0)),
     stock,
     status: finalStatus,
     description: document.getElementById("sareeDesc").value.trim(),
@@ -1805,11 +1944,13 @@ document.getElementById("resetDemoBtn").addEventListener("click", () => {
   document.getElementById("aiUploadInput").value = "";
   resetSareeForm();
   resetAiApprovalGate();
+  if (window.PSMStore) window.PSMStore.resetAllBusinessDemoData();
   saveToStorage(CONFIG.storageKeys.sarees, state.sarees);
   saveToStorage(CONFIG.storageKeys.cart, state.cart);
   saveToStorage(CONFIG.storageKeys.wishlist, state.wishlist);
-  if (persistAndSyncAll()) showToast("Demo catalog restored");
+  if (persistAndSyncAll()) showToast("Demo catalog & khata restored");
   populateAiSareeDropdown();
+  if (window.PSMBusiness) switchStudioTab("overview");
 });
 
 // ==========================================================================
@@ -2045,6 +2186,10 @@ document.addEventListener("keydown", (e) => {
     if (!authModal.hidden) closeAuthModal();
     if (!qvModal.hidden) closeQuickView();
     if (cartDrawer.classList.contains("open")) closeDrawer();
+    if (window.PSMBusiness) {
+      window.PSMBusiness.closeBizModal();
+      window.PSMBusiness.closeAlertsDrawer();
+    }
   }
 });
 
@@ -2056,6 +2201,28 @@ updateCounters();
 renderStorefront(false);
 initSilkReveal();
 initTrustCountUp();
+if (window.PSMBusiness) {
+  window.PSMBusiness.init({
+    formatPrice,
+    showToast,
+    syncBodyScrollLock,
+    switchStudioTab,
+    getSarees: () => state.sarees,
+    replaceSarees: (list) => {
+      state.sarees = list;
+      saveToStorage(CONFIG.storageKeys.sarees, state.sarees);
+    },
+    deductSareeStock: (sareeId, qty, reason) => {
+      const s = state.sarees.find((item) => item.id === sareeId);
+      if (!s) return;
+      s.stock = Math.max(0, Number(s.stock) - qty);
+      s.status = deriveStatus(s.stock, s.status);
+      if (window.PSMStore) window.PSMStore.addStockLog({ sareeId: s.id, sku: s.sku, delta: -qty, reason });
+    },
+    syncAll: () => persistAndSyncAll(),
+  });
+  switchStudioTab("overview");
+}
 
 // Open Quick View if loaded via a shared #saree-<id> deep link
 if (window.location.hash.startsWith("#saree-")) {
