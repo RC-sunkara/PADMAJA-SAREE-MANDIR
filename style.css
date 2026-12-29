@@ -2814,6 +2814,554 @@ main section[id] {
 }
 
 /* ==========================================================================
+   CUSTOMER & SENIOR-FRIENDLY LUXURY POLISH
+   - Accessible A / A+ / A++ text scaling
+   - WCAG AA contrast (small readable labels use --crimson ~9.8:1 on ivory)
+   - Generous 46px–52px touch targets, calm flat hovers (no tilt/halo)
+   ========================================================================== */
+:root {
+  --text-scale: 1;
+}
+
+html {
+  font-size: calc(16px * var(--text-scale));
+}
+
+html[data-text-size="large"] {
+  --text-scale: 1.12;
+}
+
+html[data-text-size="xlarge"] {
+  --text-scale: 1.24;
+}
+
+/* Lift tiny readable labels to crisp WCAG AA size & deep crimson contrast */
+.announcement-bar {
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+}
+
+.brand-sub,
+.section-kicker,
+.weave-origin,
+.emi-teaser,
+.results-count,
+.hero-micro-proof,
+.footer-bottom,
+.emi-note,
+.cart-item-sub,
+.floating-caption span,
+.milestone span,
+.review-card footer span,
+.kpi-label,
+.aging-pill span,
+.demo-badge {
+  color: var(--crimson);
+}
+
+.brand-sub {
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+}
+
+.eyebrow-pill,
+.section-kicker {
+  font-size: 0.78rem;
+  letter-spacing: 0.13em;
+}
+
+.eyebrow-pill {
+  color: var(--crimson);
+  background-color: var(--gold-10);
+}
+
+.eyebrow-on-dark {
+  color: var(--ivory);
+  background-color: transparent;
+  border-color: var(--gold);
+}
+
+.btn {
+  min-height: 48px;
+  font-size: 0.92rem;
+}
+
+.btn-sm {
+  min-height: 44px;
+  font-size: 0.85rem;
+}
+
+.btn-xs {
+  min-height: 42px;
+  font-size: 0.82rem;
+  padding: 0.45rem 0.9rem;
+}
+
+.text-size-btn {
+  min-width: 46px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.98rem;
+}
+
+.nav-links {
+  gap: 1.25rem;
+  font-size: 0.92rem;
+}
+
+.stock-badge {
+  font-size: 0.76rem;
+  padding: 0.3rem 0.75rem;
+}
+
+.weave-origin,
+.emi-teaser,
+.card-note,
+.trust-item p,
+.footer-links,
+.faq-panel,
+.muted-note,
+.checkout-reassurance,
+.card-silk-art .silk-art-badge {
+  font-size: 0.85rem;
+}
+
+.weave-origin {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  letter-spacing: 0.08em;
+}
+
+.card-color-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid var(--gold-42);
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.card-color-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+  font-size: 0.82rem;
+  color: var(--crimson-78);
+  margin-bottom: 0.45rem;
+}
+
+.card-title {
+  font-size: 1.44rem;
+}
+
+.card-circle-btn {
+  width: 44px;
+  height: 44px;
+  font-size: 1.1rem;
+}
+
+.view-pill {
+  min-height: 40px;
+  font-size: 0.8rem;
+}
+
+.text-link-sm {
+  font-size: 0.86rem;
+}
+
+.footer-owner-btn {
+  margin-top: 0.4rem;
+}
+
+/* Shop by Occasion Tiles */
+.occasion-section {
+  border-bottom: 1px solid var(--gold-22);
+  padding-block: clamp(2.5rem, 5vw, 4.25rem);
+}
+
+.occasion-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.1rem;
+}
+
+.occasion-card {
+  border: 1px solid var(--gold-42);
+  border-radius: var(--radius-md);
+  background-color: var(--ivory);
+  overflow: hidden;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.3s ease, box-shadow 0.35s ease;
+}
+
+.occasion-card img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  transition: transform 0.55s var(--ease-silk);
+}
+
+.occasion-card > div {
+  padding: 0.9rem 1rem 1.05rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.occasion-card strong {
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+  color: var(--crimson);
+}
+
+.occasion-card span {
+  font-size: 0.84rem;
+  color: var(--crimson-78);
+}
+
+@media (hover: hover) {
+  .occasion-card:hover {
+    border-color: var(--crimson);
+    box-shadow: var(--shadow-silk);
+  }
+  .occasion-card:hover img {
+    transform: scale(1.025);
+  }
+}
+
+/* Visual Color Swatch Filter Bar */
+.color-chip-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1.15rem;
+  align-items: center;
+}
+
+.color-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 46px;
+  padding: 0.45rem 0.95rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--gold-42);
+  background-color: var(--ivory);
+  color: var(--crimson);
+  font-size: 0.86rem;
+  font-weight: 600;
+  transition: border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+}
+
+.swatch-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--ivory);
+  box-shadow: 0 0 0 1px var(--gold-42);
+  flex-shrink: 0;
+}
+
+.swatch-all {
+  background: conic-gradient(
+    #7A1220 0deg 60deg,
+    #145A32 60deg 120deg,
+    #154360 120deg 180deg,
+    #B8860B 180deg 240deg,
+    #A91E5A 240deg 300deg,
+    #EFE6D5 300deg 360deg
+  );
+}
+
+.color-chip.active {
+  background-color: var(--crimson);
+  color: var(--ivory);
+  border-color: var(--crimson);
+}
+
+.color-chip.active .swatch-dot {
+  box-shadow: 0 0 0 1.5px var(--gold);
+}
+
+@media (hover: hover) {
+  .color-chip:hover:not(.active) {
+    border-color: var(--crimson);
+    background-color: var(--gold-10);
+  }
+}
+
+/* Extended Filter Toolbar + Active Filter Chips */
+.toolbar-row-extended {
+  grid-template-columns: 1.5fr repeat(3, 1fr);
+}
+
+.toolbar-row-extended .search-field {
+  grid-column: span 1;
+}
+
+.catalog-toolbar input[type="search"],
+.catalog-toolbar select {
+  min-height: 48px;
+  font-size: 0.92rem;
+}
+
+.active-filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--gold-22);
+}
+
+.active-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 36px;
+  padding: 0.25rem 0.8rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--crimson);
+  background-color: var(--ivory);
+  color: var(--crimson);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+/* How Ordering Works Strip */
+.how-section {
+  border-top: 1px solid var(--gold-22);
+  background-color: var(--gold-10);
+}
+
+.how-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+}
+
+.how-step {
+  border: 1px solid var(--gold-42);
+  border-radius: var(--radius-md);
+  background-color: var(--ivory);
+  padding: 1.4rem;
+}
+
+.how-num {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background-color: var(--crimson);
+  color: var(--ivory);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+
+.how-step h3 {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  margin-bottom: 0.35rem;
+}
+
+.how-step p {
+  font-size: 0.92rem;
+  color: var(--crimson-78);
+}
+
+/* Quick-View Spec Grid & Zoom Inspector */
+.qv-photo-btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  cursor: zoom-in;
+  border-radius: calc(var(--radius-md) - 4px);
+  overflow: hidden;
+}
+
+.qv-zoom-hint {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--ivory-94);
+  border: 1px solid var(--gold);
+  color: var(--crimson);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.qv-spec-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.55rem 0.9rem;
+  margin-block: 1rem;
+  padding-block: 0.9rem;
+  border-top: 1px solid var(--gold-22);
+  border-bottom: 1px solid var(--gold-22);
+  font-size: 0.88rem;
+}
+
+.qv-spec-grid span {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--crimson-78);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+}
+
+.zoom-dialog {
+  width: min(920px, 95%);
+}
+
+.zoom-stage {
+  border: 1px solid var(--gold-42);
+  border-radius: var(--radius-sm);
+  max-height: 70dvh;
+  overflow: auto;
+  background-color: var(--ivory);
+}
+
+.zoom-stage img {
+  width: 100%;
+  height: auto;
+  display: block;
+  transition: width 0.35s var(--ease-silk);
+}
+
+.zoom-stage.is-zoomed img {
+  width: 200%;
+  max-width: none;
+}
+
+/* Floating "Ask Padmaja" Concierge Pill & Back to Top */
+.concierge-widget {
+  position: fixed;
+  right: 1.25rem;
+  bottom: calc(1.25rem + env(safe-area-inset-bottom));
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.65rem;
+}
+
+.concierge-fab {
+  min-height: 50px;
+  padding: 0.7rem 1.25rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--crimson);
+  color: var(--ivory);
+  border: 1px solid var(--gold);
+  font-size: 0.9rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-silk);
+}
+
+.concierge-card {
+  width: min(290px, 86vw);
+  padding: 1.15rem;
+  border-radius: var(--radius-md);
+  background-color: var(--ivory);
+  border: 1px solid var(--gold);
+  box-shadow: var(--shadow-silk);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.concierge-card strong {
+  font-family: var(--font-display);
+  font-size: 1.38rem;
+}
+
+.concierge-card p {
+  font-size: 0.86rem;
+  color: var(--crimson-78);
+}
+
+.concierge-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.back-to-top {
+  position: fixed;
+  left: 1.25rem;
+  bottom: calc(1.25rem + env(safe-area-inset-bottom));
+  z-index: 68;
+  min-height: 46px;
+  padding: 0.55rem 1rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--ivory);
+  color: var(--crimson);
+  border: 1px solid var(--gold);
+  font-size: 0.84rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-silk);
+}
+
+@media (max-width: 1024px) {
+  .occasion-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .toolbar-row-extended {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .color-chip-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 0.3rem;
+  }
+  .color-chip {
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 860px) {
+  .how-grid {
+    grid-template-columns: 1fr;
+  }
+  .mobile-bottom-nav {
+    padding: 0.45rem 0.25rem calc(0.45rem + env(safe-area-inset-bottom));
+  }
+  .mob-nav-item {
+    min-height: 54px;
+    font-size: 0.76rem;
+  }
+  .concierge-widget {
+    bottom: calc(5.2rem + env(safe-area-inset-bottom));
+    right: 0.9rem;
+  }
+  .back-to-top {
+    bottom: calc(5.2rem + env(safe-area-inset-bottom));
+    left: 0.9rem;
+  }
+}
+
+@media (max-width: 580px) {
+  .occasion-grid,
+  .toolbar-row-extended,
+  .qv-spec-grid {
+    grid-template-columns: 1fr;
+  }
+  .text-size-btn {
+    min-width: 40px;
+    padding-inline: 0.55rem;
+  }
+}
+
+/* ==========================================================================
    ACCESSIBILITY: RESPECT PREFERS-REDUCED-MOTION
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {

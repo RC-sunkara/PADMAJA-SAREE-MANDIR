@@ -8,10 +8,11 @@ const CONFIG = {
   paymentLinkUrl: "https://razorpay.me/@padmajasareemandir",
   demoSellerPin: "1996", // Founding year PIN (Production: replace with Supabase Magic Link / OTP)
   storageKeys: {
-    sarees: "psm_sarees_v4",
+    sarees: "psm_sarees_v5",
     cart: "psm_cart_v3",
     wishlist: "psm_wishlist_v3",
     currency: "psm_currency_v3",
+    textSize: "psm_text_size_v1",
     sellerUnlocked: "psm_seller_unlocked_v3",
   },
 };
@@ -24,6 +25,12 @@ const INITIAL_SAREES = [
     weave: "Kanchipuram",
     region: "Tamil Nadu",
     occasion: "Bridal",
+    colorFamily: "Crimson",
+    colorHex: "#7A1220",
+    zariType: "Pure Gold Zari",
+    drapeWeight: "Heavy Bridal",
+    lengthNote: "6.2m incl. 0.8m blouse",
+    blouseNote: "Matching Crimson",
     priceInr: 38500,
     stock: 1,
     status: "Only 1 Left",
@@ -32,7 +39,103 @@ const INITIAL_SAREES = [
     care: "Dry clean only. Store wrapped in unbleached muslin cloth; refold every 3 months.",
     mainPhoto: "images/kanchipuram.jpg",
     modelPhoto: "images/hero-saree.jpg",
+    modelPoseLabel: "Draped Heritage View",
+    createdAt: 1735400000010,
+  },
+  {
+    id: "PSM-KAN-007",
+    sku: "PSM-KAN-007",
+    name: "Temple Emerald Green Kanchipuram Korvai Silk",
+    weave: "Kanchipuram",
+    region: "Tamil Nadu",
+    occasion: "Bridal",
+    colorFamily: "Emerald",
+    colorHex: "#145A32",
+    zariType: "Antique Gold Zari",
+    drapeWeight: "Heavy Bridal",
+    lengthNote: "6.2m incl. 0.8m blouse",
+    blouseNote: "Matching Emerald",
+    priceInr: 42500,
+    stock: 1,
+    status: "Only 1 Left",
+    description:
+      "Deep temple emerald mulberry silk featuring an authentic korvai antique gold temple border and ornate paisley-peacock pallu.",
+    care: "Dry clean only. Store folded in unbleached cotton muslin away from moisture.",
+    mainPhoto: "images/kanchipuram-emerald.jpg",
+    modelPhoto: "",
     modelPoseLabel: "Studio Editorial",
+    createdAt: 1735400000009,
+  },
+  {
+    id: "PSM-BAN-008",
+    sku: "PSM-BAN-008",
+    name: "Peacock Royal Blue Katan Banarasi Silk",
+    weave: "Banarasi",
+    region: "Uttar Pradesh",
+    occasion: "Reception",
+    colorFamily: "Peacock Blue",
+    colorHex: "#154360",
+    zariType: "Antique Gold Kadwa",
+    drapeWeight: "Medium Ceremonial",
+    lengthNote: "6.2m incl. 0.8m blouse",
+    blouseNote: "Matching Peacock Blue",
+    priceInr: 39000,
+    stock: 2,
+    status: "In Stock",
+    description:
+      "Luminous peacock royal blue pure katan silk woven across the body with antique gold floral jaal motifs — ideal for evening receptions.",
+    care: "Dry clean only. Keep wrapped in soft muslin and avoid direct perfume spray on zari.",
+    mainPhoto: "images/banarasi-peacock.jpg",
+    modelPhoto: "",
+    modelPoseLabel: "Bridal Palace",
+    createdAt: 1735400000008,
+  },
+  {
+    id: "PSM-GAD-009",
+    sku: "PSM-GAD-009",
+    name: "Haldi Mustard Gold Gadwal Kuttu Border Silk",
+    weave: "Gadwal",
+    region: "Telangana",
+    occasion: "Festive",
+    colorFamily: "Gold",
+    colorHex: "#B8860B",
+    zariType: "Pure Gold Zari",
+    drapeWeight: "Feather-Light",
+    lengthNote: "6.2m incl. 0.8m blouse",
+    blouseNote: "Contrast Crimson",
+    priceInr: 24500,
+    stock: 2,
+    status: "In Stock",
+    description:
+      "Sunlit auspicious mustard gold body framed by a rich interlocked crimson kuttu temple border — breathable comfort for all-day pujas and haldi.",
+    care: "Dry clean only. Air in shade briefly after wear before folding neatly.",
+    mainPhoto: "images/gadwal-haldi.jpg",
+    modelPhoto: "",
+    modelPoseLabel: "Festive Warm Light",
+    createdAt: 1735400000007,
+  },
+  {
+    id: "PSM-POC-010",
+    sku: "PSM-POC-010",
+    name: "Rani Pink Pochampally Double Ikat Silk",
+    weave: "Pochampally",
+    region: "Telangana",
+    occasion: "Festive",
+    colorFamily: "Pink",
+    colorHex: "#A91E5A",
+    zariType: "Pure Gold Border",
+    drapeWeight: "Feather-Light",
+    lengthNote: "6.2m incl. 0.8m blouse",
+    blouseNote: "Matching Rani Pink",
+    priceInr: 27800,
+    stock: 3,
+    status: "In Stock",
+    description:
+      "Vibrant rani pink hand-dyed geometric double ikat silk accented with crisp ivory diamonds and a classic burnished gold zari edge.",
+    care: "Dry clean recommended. Steam press lightly on the reverse side.",
+    mainPhoto: "images/pochampally-magenta.jpg",
+    modelPhoto: "",
+    modelPoseLabel: "Festive Warm Light",
     createdAt: 1735400000006,
   },
   {
@@ -42,6 +145,12 @@ const INITIAL_SAREES = [
     weave: "Banarasi",
     region: "Uttar Pradesh",
     occasion: "Bridal",
+    colorFamily: "Crimson",
+    colorHex: "#7A1220",
+    zariType: "Antique Gold Kadwa",
+    drapeWeight: "Heavy Bridal",
+    lengthNote: "6.2m incl. 0.8m blouse",
+    blouseNote: "Matching Crimson",
     priceInr: 46000,
     stock: 2,
     status: "In Stock",
@@ -60,6 +169,12 @@ const INITIAL_SAREES = [
     weave: "Pochampally",
     region: "Telangana",
     occasion: "Festive",
+    colorFamily: "Crimson",
+    colorHex: "#7A1220",
+    zariType: "Antique Gold Border",
+    drapeWeight: "Feather-Light",
+    lengthNote: "6.2m incl. 0.8m blouse",
+    blouseNote: "Matching Crimson",
     priceInr: 29500,
     stock: 3,
     status: "In Stock",
@@ -78,6 +193,12 @@ const INITIAL_SAREES = [
     weave: "Gadwal",
     region: "Telangana",
     occasion: "Festive",
+    colorFamily: "Crimson",
+    colorHex: "#7A1220",
+    zariType: "Pure Gold Zari",
+    drapeWeight: "Medium Ceremonial",
+    lengthNote: "6.2m incl. 0.8m blouse",
+    blouseNote: "Matching Crimson",
     priceInr: 22500,
     stock: 1,
     status: "Only 1 Left",
@@ -96,6 +217,12 @@ const INITIAL_SAREES = [
     weave: "Chanderi",
     region: "Madhya Pradesh",
     occasion: "Reception",
+    colorFamily: "Ivory",
+    colorHex: "#EFE6D5",
+    zariType: "Gold Tissue & Buti",
+    drapeWeight: "Feather-Light",
+    lengthNote: "6.2m incl. 0.8m blouse",
+    blouseNote: "Contrast Crimson Edge",
     priceInr: 18900,
     stock: 4,
     status: "In Stock",
@@ -114,11 +241,17 @@ const INITIAL_SAREES = [
     weave: "Organza",
     region: "Jaipur, Rajasthan",
     occasion: "Heritage",
+    colorFamily: "Ivory",
+    colorHex: "#EFE6D5",
+    zariType: "Dabka Zardozi",
+    drapeWeight: "Feather-Light",
+    lengthNote: "6.2m incl. 0.8m blouse",
+    blouseNote: "Matching Ivory Silk",
     priceInr: 26500,
     stock: 0,
     status: "Sold Out",
     description:
-      "Sheer pure mulberry organza finished with delicate gold dabka zardozi scallops. Tap Request Similar Weave to ask Padmaja to source one for you.",
+      "Sheer pure mulberry organza finished with delicate gold dabka zardozi scallops. Tap Ask Similar to ask Padmaja to source one for you.",
     care: "Professional dry clean only. Store flat in acid-free tissue.",
     mainPhoto: "images/organza.jpg",
     modelPhoto: "",
@@ -202,6 +335,7 @@ function syncBodyScrollLock() {
     !cmdModal.hidden ||
     !authModal.hidden ||
     !qvModal.hidden ||
+    (typeof zoomModal !== "undefined" && zoomModal && !zoomModal.hidden) ||
     cartDrawer.classList.contains("open");
   document.body.style.overflow = overlayOpen ? "hidden" : "";
 }
@@ -403,27 +537,35 @@ const productGrid = document.getElementById("productGrid");
 const searchInput = document.getElementById("searchInput");
 const weaveFilter = document.getElementById("weaveFilter");
 const weaveChipBar = document.getElementById("weaveChipBar");
+const colorFilter = document.getElementById("colorFilter");
+const colorChipBar = document.getElementById("colorChipBar");
 const occasionFilter = document.getElementById("occasionFilter");
+const weightFilter = document.getElementById("weightFilter");
 const priceFilter = document.getElementById("priceFilter");
 const sortSelect = document.getElementById("sortSelect");
 const inStockOnly = document.getElementById("inStockOnly");
 const resultsCount = document.getElementById("resultsCount");
+const activeFilterChipsEl = document.getElementById("activeFilterChips");
 
 function getFilteredSarees() {
   const q = searchInput.value.trim().toLowerCase();
   const weave = weaveFilter.value;
+  const color = colorFilter ? colorFilter.value : "all";
   const occasion = occasionFilter.value;
+  const weight = weightFilter ? weightFilter.value : "all";
   const price = priceFilter.value;
   const onlyInStock = inStockOnly.checked;
 
   let list = state.sarees.filter((s) => s.status !== "Draft");
   if (q) {
     list = list.filter((s) =>
-      `${s.name} ${s.sku} ${s.weave} ${s.region} ${s.occasion} ${s.description}`.toLowerCase().includes(q)
+      `${s.name} ${s.sku} ${s.weave} ${s.region} ${s.occasion} ${s.colorFamily || ""} ${s.zariType || ""} ${s.drapeWeight || ""} ${s.description}`.toLowerCase().includes(q)
     );
   }
   if (weave !== "all") list = list.filter((s) => s.weave === weave);
+  if (color !== "all") list = list.filter((s) => (s.colorFamily || "") === color);
   if (occasion !== "all") list = list.filter((s) => s.occasion === occasion);
+  if (weight !== "all") list = list.filter((s) => (s.drapeWeight || "") === weight);
   if (onlyInStock) list = list.filter((s) => s.stock > 0 && s.status !== "Sold Out");
   if (price === "under25") list = list.filter((s) => s.priceInr < 25000);
   if (price === "25to40") list = list.filter((s) => s.priceInr >= 25000 && s.priceInr <= 40000);
@@ -437,6 +579,26 @@ function getFilteredSarees() {
   return list;
 }
 
+function renderActiveFilterChips() {
+  if (!activeFilterChipsEl) return;
+  const chips = [];
+  if (searchInput.value.trim()) chips.push({ key: "search", label: `Search: “${searchInput.value.trim()}”` });
+  if (weaveFilter.value !== "all") chips.push({ key: "weave", label: `Weave: ${weaveFilter.value}` });
+  if (colorFilter && colorFilter.value !== "all") chips.push({ key: "color", label: `Colour: ${colorFilter.value}` });
+  if (occasionFilter.value !== "all") chips.push({ key: "occasion", label: `Occasion: ${occasionFilter.value}` });
+  if (weightFilter && weightFilter.value !== "all") chips.push({ key: "weight", label: `Weight: ${weightFilter.value}` });
+  if (priceFilter.value !== "all") {
+    const pText = priceFilter.options[priceFilter.selectedIndex]?.text || priceFilter.value;
+    chips.push({ key: "price", label: `Price: ${pText}` });
+  }
+  if (inStockOnly.checked) chips.push({ key: "stock", label: "In Stock Only" });
+
+  activeFilterChipsEl.hidden = chips.length === 0;
+  activeFilterChipsEl.innerHTML = chips
+    .map((c) => `<button type="button" class="active-chip" data-clear-chip="${escapeHTML(c.key)}">${escapeHTML(c.label)} <span aria-hidden="true">×</span></button>`)
+    .join("");
+}
+
 let skeletonTimer;
 function renderStorefront(withSkeleton = false) {
   clearTimeout(skeletonTimer);
@@ -446,25 +608,41 @@ function renderStorefront(withSkeleton = false) {
     return;
   }
 
+  renderActiveFilterChips();
   const list = getFilteredSarees();
+  const totalPublished = state.sarees.filter((s) => s.status !== "Draft").length;
   const isUnfiltered =
     !searchInput.value.trim() &&
     weaveFilter.value === "all" &&
+    (!colorFilter || colorFilter.value === "all") &&
     occasionFilter.value === "all" &&
+    (!weightFilter || weightFilter.value === "all") &&
     priceFilter.value === "all" &&
     !inStockOnly.checked;
 
-  resultsCount.textContent = `Showing ${list.length} hand-picked ${list.length === 1 ? "saree" : "sarees"}`;
+  resultsCount.textContent =
+    list.length === totalPublished
+      ? `Showing all ${list.length} sarees`
+      : `Showing ${list.length} of ${totalPublished} sarees`;
 
   if (list.length === 0) {
+    const wantedColor = colorFilter && colorFilter.value !== "all" ? colorFilter.value : "this style";
     productGrid.innerHTML = `
       <div class="empty-catalog">
-        <h3 style="font-family: var(--font-display); font-size: 1.75rem;">No matching sarees found</h3>
-        <p style="margin: 0.5rem 0 1rem; color: var(--crimson-78);">Try clearing one of your filters or book a live WhatsApp video drape for bespoke pieces.</p>
-        <button type="button" class="btn btn-outline btn-sm" id="emptyResetBtn">Reset All Filters</button>
+        <h3 style="font-family: var(--font-display); font-size: 1.85rem;">No exact match found right now</h3>
+        <p style="margin: 0.5rem 0 1.15rem; color: var(--crimson-78);">Try clearing one filter — or ask Padmaja directly if she has <strong>${escapeHTML(wantedColor)}</strong> pieces in her home studio.</p>
+        <div style="display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-sm" id="emptyResetBtn">Clear All Filters</button>
+          <button type="button" class="btn btn-primary btn-sm zari-shimmer" id="emptyAskWaBtn">Ask Padmaja on WhatsApp</button>
+        </div>
       </div>
     `;
     document.getElementById("emptyResetBtn").addEventListener("click", resetStoreFilters);
+    document.getElementById("emptyAskWaBtn").addEventListener("click", () => {
+      openWhatsApp(
+        `Namaste Padmaja Saree Mandir! I was looking for a ${wantedColor} saree (${weaveFilter.value !== "all" ? weaveFilter.value : "any weave"}, ${occasionFilter.value !== "all" ? occasionFilter.value : "any occasion"}). Could you share options from your studio?`
+      );
+    });
     return;
   }
 
@@ -476,13 +654,13 @@ function renderStorefront(withSkeleton = false) {
     const badgeLabel = isSoldOut
       ? "Sold Out"
       : saree.stock === 1
-      ? "Only 1 Hand-Picked Piece"
-      : "Padmaja’s Pick";
+      ? "Only 1 Piece"
+      : "Available";
     const emi = calculateEmiPlan(saree.priceInr, 6);
     const featuredClass = isUnfiltered && idx === 0 ? "bento-featured" : "";
 
     const primaryActionHtml = isSoldOut
-      ? `<button type="button" class="btn btn-outline btn-sm" data-request-similar="${escapeHTML(saree.id)}">Request Similar Weave</button>`
+      ? `<button type="button" class="btn btn-outline btn-sm" data-request-similar="${escapeHTML(saree.id)}">Ask Similar</button>`
       : `<button type="button" class="btn btn-primary btn-sm zari-shimmer" data-add-cart="${escapeHTML(saree.id)}">Add to Bag</button>`;
 
     cardsHtml.push(`
@@ -498,21 +676,21 @@ function renderStorefront(withSkeleton = false) {
               type="button"
               class="card-circle-btn"
               data-share-id="${escapeHTML(saree.id)}"
-              aria-label="Share saree link"
-              title="Share Saree"
+              aria-label="Share saree on WhatsApp"
+              title="Share with family"
             >↗</button>
             <button
               type="button"
               class="card-circle-btn ${isSaved ? "saved" : ""}"
               data-wishlist="${escapeHTML(saree.id)}"
-              aria-label="${isSaved ? "Remove from saved" : "Save saree"}"
-              title="${isSaved ? "Saved" : "Save to Wishlist"}"
+              aria-label="${isSaved ? "Remove from shortlist" : "Add to family shortlist"}"
+              title="${isSaved ? "In Shortlist" : "Add to Shortlist"}"
             >${isSaved ? "♥" : "♡"}</button>
           </div>
 
           <div class="view-swap-bar" role="group" aria-label="Switch saree photo view">
-            <button type="button" class="view-pill ${viewMode === "flat" ? "active" : ""}" data-view-id="${escapeHTML(saree.id)}" data-view-mode="flat">Flat-Lay</button>
-            <button type="button" class="view-pill ${viewMode === "model" ? "active" : ""}" data-view-id="${escapeHTML(saree.id)}" data-view-mode="model">Model Pose</button>
+            <button type="button" class="view-pill ${viewMode === "flat" ? "active" : ""}" data-view-id="${escapeHTML(saree.id)}" data-view-mode="flat">Folded Weave</button>
+            <button type="button" class="view-pill ${viewMode === "model" ? "active" : ""}" data-view-id="${escapeHTML(saree.id)}" data-view-mode="model">Draped Preview</button>
           </div>
         </div>
 
@@ -522,26 +700,29 @@ function renderStorefront(withSkeleton = false) {
             <span class="price">${formatPrice(saree.priceInr)}</span>
           </div>
           <h3 class="card-title" data-quickview="${escapeHTML(saree.id)}">${escapeHTML(saree.name)}</h3>
-          <div class="emi-teaser">From ${formatPrice(emi.monthlyInr)}/mo • No-Cost EMI</div>
+          <div class="card-color-line">
+            ${saree.colorHex ? `<span class="card-color-dot" style="background:${escapeHTML(saree.colorHex)};" aria-hidden="true"></span>` : ""}
+            <span>${escapeHTML(saree.colorFamily || "Silk")} • ${escapeHTML(saree.zariType || "Zari Border")}${saree.drapeWeight ? ` • ${escapeHTML(saree.drapeWeight)}` : ""}</span>
+          </div>
+          <div class="emi-teaser">No-Cost EMI from ${formatPrice(emi.monthlyInr)}/mo</div>
           <p class="card-note">${escapeHTML(saree.description)}</p>
           <div class="card-actions">
             ${primaryActionHtml}
-            <button type="button" class="btn btn-outline btn-sm" data-quickview="${escapeHTML(saree.id)}">Quick View</button>
+            <button type="button" class="btn btn-outline btn-sm" data-quickview="${escapeHTML(saree.id)}">View Details</button>
           </div>
         </div>
       </article>
     `);
 
-    // Insert Editorial Bento Story Tile right after the wide featured saree
     if (isUnfiltered && idx === 0) {
       cardsHtml.push(`
         <aside class="bento-story-tile">
           <span class="section-kicker">CURATOR’S PROMISE</span>
           <h3>30 Years.<br />Zero Mass Stock.</h3>
           <p>
-            Every saree in this archive is individually hand-picked by Padmaja from master looms across India—chosen for authentic drape and pure zari.
+            Every saree is hand-picked personally by Padmaja from master looms across India — chosen for true silk drape, pure zari tone, and lasting heirloom grace.
           </p>
-          <a href="#heritage" class="text-link-sm">Explore Our 30-Year Journey →</a>
+          <a href="#heritage" class="text-link-sm">Read Our 30-Year Story →</a>
         </aside>
       `);
     }
@@ -560,14 +741,27 @@ function syncWeaveChips() {
   });
 }
 
+function syncColorChips() {
+  if (!colorChipBar || !colorFilter) return;
+  const activeColor = colorFilter.value;
+  colorChipBar.querySelectorAll("[data-color-chip]").forEach((chip) => {
+    const isActive = chip.dataset.colorChip === activeColor;
+    chip.classList.toggle("active", isActive);
+    chip.setAttribute("aria-pressed", String(isActive));
+  });
+}
+
 function resetStoreFilters() {
   searchInput.value = "";
   weaveFilter.value = "all";
+  if (colorFilter) colorFilter.value = "all";
   occasionFilter.value = "all";
+  if (weightFilter) weightFilter.value = "all";
   priceFilter.value = "all";
   sortSelect.value = "featured";
   inStockOnly.checked = false;
   syncWeaveChips();
+  syncColorChips();
   renderStorefront(true);
 }
 
@@ -581,11 +775,51 @@ if (weaveChipBar) {
   });
 }
 
+if (colorChipBar && colorFilter) {
+  colorChipBar.addEventListener("click", (e) => {
+    const chip = e.target.closest("[data-color-chip]");
+    if (!chip) return;
+    colorFilter.value = chip.dataset.colorChip;
+    syncColorChips();
+    renderStorefront(true);
+  });
+}
+
+if (activeFilterChipsEl) {
+  activeFilterChipsEl.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-clear-chip]");
+    if (!btn) return;
+    const k = btn.dataset.clearChip;
+    if (k === "search") searchInput.value = "";
+    if (k === "weave") { weaveFilter.value = "all"; syncWeaveChips(); }
+    if (k === "color" && colorFilter) { colorFilter.value = "all"; syncColorChips(); }
+    if (k === "occasion") occasionFilter.value = "all";
+    if (k === "weight" && weightFilter) weightFilter.value = "all";
+    if (k === "price") priceFilter.value = "all";
+    if (k === "stock") inStockOnly.checked = false;
+    renderStorefront(true);
+  });
+}
+
+document.getElementById("occasionCards")?.addEventListener("click", (e) => {
+  const card = e.target.closest("[data-occ-pick]");
+  if (!card) return;
+  occasionFilter.value = card.dataset.occPick;
+  renderStorefront(true);
+  document.getElementById("collections")?.scrollIntoView({ behavior: "smooth" });
+});
+
 weaveFilter.addEventListener("change", () => {
   syncWeaveChips();
   renderStorefront(true);
 });
-[occasionFilter, priceFilter, sortSelect, inStockOnly].forEach((el) =>
+if (colorFilter) {
+  colorFilter.addEventListener("change", () => {
+    syncColorChips();
+    renderStorefront(true);
+  });
+}
+[occasionFilter, weightFilter, priceFilter, sortSelect, inStockOnly].filter(Boolean).forEach((el) =>
   el.addEventListener("change", () => renderStorefront(true))
 );
 searchInput.addEventListener("input", () => renderStorefront(false));
@@ -772,50 +1006,63 @@ function renderQuickView(saree) {
   const isSoldOut = saree.stock <= 0 || saree.status === "Sold Out";
   const isSaved = state.wishlist.includes(saree.id);
   const emi6 = calculateEmiPlan(saree.priceInr, 6);
+  const activeImg = sanitizeImageUrl(viewMode === "model" ? saree.modelPhoto : saree.mainPhoto);
 
   qvContent.innerHTML = `
     <div class="qv-grid">
       <div>
-        ${buildSareeVisualHTML(saree, viewMode)}
+        ${
+          activeImg
+            ? `<button type="button" class="qv-photo-btn" id="qvZoomTrigger" aria-label="Zoom closer on saree weave">
+                ${buildSareeVisualHTML(saree, viewMode)}
+                <span class="qv-zoom-hint">Zoom Closer</span>
+              </button>`
+            : buildSareeVisualHTML(saree, viewMode)
+        }
         <div class="view-swap-bar" style="margin-top: 0.75rem;">
-          <button type="button" class="view-pill ${viewMode === "flat" ? "active" : ""}" id="qvFlatBtn">Flat-Lay View</button>
-          <button type="button" class="view-pill ${viewMode === "model" ? "active" : ""}" id="qvModelBtn">Model Pose View</button>
+          <button type="button" class="view-pill ${viewMode === "flat" ? "active" : ""}" id="qvFlatBtn">Folded Weave</button>
+          <button type="button" class="view-pill ${viewMode === "model" ? "active" : ""}" id="qvModelBtn">Draped Preview</button>
         </div>
       </div>
 
       <div>
-        <span class="section-kicker">${escapeHTML(saree.weave)} • ${escapeHTML(saree.region)} • SKU: ${escapeHTML(saree.sku)}</span>
+        <span class="section-kicker">${escapeHTML(saree.weave)} • ${escapeHTML(saree.region)} • ${escapeHTML(saree.sku)}</span>
         <h2 id="qvTitle" style="font-family: var(--font-display); font-size: 2rem; line-height: 1.15;">${escapeHTML(saree.name)}</h2>
         <div style="display:flex; align-items:baseline; gap:0.85rem; margin-top: 0.65rem; flex-wrap:wrap;">
-          <strong class="price" style="font-size: 1.85rem;">${formatPrice(saree.priceInr)}</strong>
-          <span class="demo-badge">${isSoldOut ? "Sold Out" : saree.stock === 1 ? "Only 1 Piece Available" : `${saree.stock} In Stock`}</span>
+          <strong class="price" style="font-size: 1.9rem;">${formatPrice(saree.priceInr)}</strong>
+          <span class="demo-badge">${isSoldOut ? "Sold Out" : saree.stock === 1 ? "Only 1 Piece Left" : `${saree.stock} Available`}</span>
         </div>
-        <p class="emi-teaser" style="margin-top: 0.35rem;">No-Cost EMI from ${formatPrice(emi6.monthlyInr)}/mo (3 &amp; 6 mo) • 9 &amp; 12 mo available</p>
+        <p class="emi-teaser" style="margin-top: 0.35rem;">No-Cost EMI from ${formatPrice(emi6.monthlyInr)}/mo (3 &amp; 6 months)</p>
 
-        <p style="font-size: 0.88rem; color: var(--crimson-78); margin-top: 0.75rem;">${escapeHTML(saree.description)}</p>
+        <p style="font-size: 0.94rem; color: var(--crimson-78); margin-top: 0.75rem;">${escapeHTML(saree.description)}</p>
 
-        <div class="qv-specs">
-          <div><strong>Occasion:</strong> ${escapeHTML(saree.occasion)}</div>
-          <div><strong>Care:</strong> ${escapeHTML(saree.care)}</div>
-          <div><strong>Authenticity:</strong> Personally hand-picked by Padmaja</div>
+        <div class="qv-spec-grid">
+          <div><span>Colour</span>${escapeHTML(saree.colorFamily || "Heritage Silk")}</div>
+          <div><span>Drape Weight</span>${escapeHTML(saree.drapeWeight || "Medium Ceremonial")}</div>
+          <div><span>Zari / Craft</span>${escapeHTML(saree.zariType || "Pure Zari")}</div>
+          <div><span>Length</span>${escapeHTML(saree.lengthNote || "6.2m incl. blouse")}</div>
+          <div><span>Blouse Piece</span>${escapeHTML(saree.blouseNote || "Included")}</div>
+          <div><span>Occasion</span>${escapeHTML(saree.occasion)}</div>
         </div>
+        <p style="font-size:0.84rem; color:var(--crimson-78); margin-bottom:1rem;"><strong>Care:</strong> ${escapeHTML(saree.care)}</p>
 
-        <div style="display:flex; flex-direction:column; gap:0.6rem;">
+        <div style="display:flex; flex-direction:column; gap:0.65rem;">
           ${
             isSoldOut
-              ? `<button type="button" class="btn btn-primary zari-shimmer full-width" id="qvSimilarBtn">Request Similar Weave on WhatsApp →</button>`
+              ? `<button type="button" class="btn btn-primary zari-shimmer full-width" id="qvSimilarBtn">Ask Padmaja for Similar Weave →</button>`
               : `<button type="button" class="btn btn-primary zari-shimmer full-width" id="qvAddBtn">Add to Shopping Bag</button>`
           }
+          <button type="button" class="btn btn-outline full-width" id="qvWaBtn">Ask Padmaja / Book Video Drape</button>
           <div style="display:flex; gap:0.55rem; flex-wrap:wrap;">
-            <button type="button" class="btn btn-outline btn-sm" style="flex:1;" id="qvWishBtn">${isSaved ? "♥ Saved" : "♡ Save"}</button>
-            <button type="button" class="btn btn-outline btn-sm" style="flex:1;" id="qvShareBtn">↗ Share</button>
-            <button type="button" class="btn btn-outline btn-sm" style="flex:1;" id="qvWaBtn">Video Drape</button>
+            <button type="button" class="btn btn-outline btn-sm" style="flex:1;" id="qvWishBtn">${isSaved ? "♥ In Shortlist" : "♡ Add to Shortlist"}</button>
+            <button type="button" class="btn btn-outline btn-sm" style="flex:1;" id="qvShareBtn">↗ Share with Family</button>
           </div>
         </div>
       </div>
     </div>
   `;
 
+  document.getElementById("qvZoomTrigger")?.addEventListener("click", () => openZoomModal(activeImg, saree.name));
   document.getElementById("qvFlatBtn").addEventListener("click", () => {
     state.cardViews[saree.id] = "flat";
     renderQuickView(saree);
@@ -998,8 +1245,8 @@ function switchDrawerPanel(panelName) {
     bagPanel.hidden = false;
     renderBagPanel();
   } else if (panelName === "wishlist") {
-    drawerKicker.textContent = "SAVED TREASURES";
-    drawerTitle.textContent = "Wishlist";
+    drawerKicker.textContent = "FAMILY SHORTLIST";
+    drawerTitle.textContent = "Shortlist";
     wishlistPanel.hidden = false;
     renderWishlistPanel();
   } else if (panelName === "checkout") {
@@ -1139,8 +1386,8 @@ function renderWishlistPanel() {
   if (saved.length === 0) {
     container.innerHTML = `
       <div style="text-align:center; padding: 3rem 1rem; color: var(--crimson-78);">
-        <p style="font-family: var(--font-display); font-size: 1.45rem;">No saved sarees yet</p>
-        <p style="font-size: 0.84rem; margin-top: 0.4rem;">Tap the heart button on any saree to compare your favorites.</p>
+        <p style="font-family: var(--font-display); font-size: 1.45rem;">Your shortlist is empty</p>
+        <p style="font-size: 0.9rem; margin-top: 0.4rem;">Tap the heart button on any saree to save favourites and share them with family on WhatsApp.</p>
       </div>
     `;
     return;
@@ -1500,8 +1747,10 @@ function requestSellerAccess() {
 function setSellerMode(isSeller, scrollTargetId = "") {
   storefrontView.hidden = isSeller;
   sellerStudioView.hidden = !isSeller;
+  const cw = document.getElementById("conciergeWidget");
+  if (cw) cw.hidden = isSeller;
   toggleSellerBtn.setAttribute("aria-pressed", String(isSeller));
-  toggleSellerBtn.textContent = isSeller ? "← Storefront" : "Seller Studio";
+  toggleSellerBtn.textContent = isSeller ? "← Storefront" : "Owner Studio Login";
   if (isSeller) {
     renderSellerDashboard();
     populateAiSareeDropdown();
@@ -2175,6 +2424,107 @@ approveModelBtn.addEventListener("click", () => applyApprovedAiImage(false));
 // ==========================================================================
 // KEYBOARD SHORTCUTS (Ctrl+K / ⌘K / Esc) & INITIAL BOOT
 // ==========================================================================
+// ==========================================================================
+// SENIOR-FRIENDLY CONTROLS: TEXT SIZE, PHOTO ZOOM, SHORTLIST SHARE, CONCIERGE
+// ==========================================================================
+const TEXT_SIZES = ["normal", "large", "xlarge"];
+const TEXT_SIZE_LABELS = { normal: "A", large: "A+", xlarge: "A++" };
+let currentTextSize = loadFromStorage(CONFIG.storageKeys.textSize, "normal");
+if (!TEXT_SIZES.includes(currentTextSize)) currentTextSize = "normal";
+
+function applyTextSize(size) {
+  currentTextSize = TEXT_SIZES.includes(size) ? size : "normal";
+  if (currentTextSize === "normal") document.documentElement.removeAttribute("data-text-size");
+  else document.documentElement.setAttribute("data-text-size", currentTextSize);
+  const btn = document.getElementById("textSizeBtn");
+  if (btn) btn.textContent = TEXT_SIZE_LABELS[currentTextSize];
+}
+
+document.getElementById("textSizeBtn")?.addEventListener("click", () => {
+  const next = TEXT_SIZES[(TEXT_SIZES.indexOf(currentTextSize) + 1) % TEXT_SIZES.length];
+  applyTextSize(next);
+  saveToStorage(CONFIG.storageKeys.textSize, next);
+  showToast(next === "normal" ? "Text size: Standard" : next === "large" ? "Text size: Comfortable (A+)" : "Text size: Large (A++)");
+});
+
+const zoomBackdrop = document.getElementById("zoomBackdrop");
+const zoomModal = document.getElementById("zoomModal");
+const zoomStage = document.getElementById("zoomStage");
+const zoomImg = document.getElementById("zoomImg");
+const zoomToggleBtn = document.getElementById("zoomToggleBtn");
+
+function openZoomModal(src, title) {
+  if (!zoomModal || !src) return;
+  zoomImg.src = src;
+  zoomImg.alt = `Close-up view of ${title}`;
+  document.getElementById("zoomTitle").textContent = title;
+  zoomStage.classList.remove("is-zoomed");
+  zoomToggleBtn.textContent = "Zoom 2×";
+  zoomBackdrop.hidden = false;
+  zoomModal.hidden = false;
+  syncBodyScrollLock();
+}
+
+function closeZoomModal() {
+  if (!zoomModal) return;
+  zoomBackdrop.hidden = true;
+  zoomModal.hidden = true;
+  zoomStage.classList.remove("is-zoomed");
+  syncBodyScrollLock();
+}
+
+zoomToggleBtn?.addEventListener("click", () => {
+  const zoomed = zoomStage.classList.toggle("is-zoomed");
+  zoomToggleBtn.textContent = zoomed ? "Fit Screen (1×)" : "Zoom 2×";
+});
+document.getElementById("closeZoomBtn")?.addEventListener("click", closeZoomModal);
+zoomBackdrop?.addEventListener("click", closeZoomModal);
+
+document.getElementById("shareShortlistWaBtn")?.addEventListener("click", () => {
+  const saved = state.sarees.filter((s) => state.wishlist.includes(s.id) && s.status !== "Draft");
+  if (!saved.length) return showToast("Add sarees to your Shortlist first.");
+  const lines = saved.map((s, i) => `${i + 1}. ${s.name} (${s.colorFamily || s.weave}) — ${formatPrice(s.priceInr)} [${s.sku}]`).join("\n");
+  openWhatsApp(`Namaste! Here is my saree shortlist from Padmaja Saree Mandir:\n\n${lines}\n\nPlease share your thoughts / live video drape availability.`);
+});
+
+document.getElementById("checkoutEasyWaBtn")?.addEventListener("click", () => {
+  const { validItems, totalInr } = getCartDetails();
+  if (!validItems.length) return;
+  const lines = validItems.map((i, idx) => `${idx + 1}. ${i.saree.name} (${i.saree.sku}) × ${i.qty} — ${formatPrice(i.saree.priceInr * i.qty)}`).join("\n");
+  openWhatsApp(`Namaste Padmaja! I prefer completing this order over WhatsApp/phone:\n\n${lines}\n\nSubtotal: ${formatPrice(totalInr)}\nPlease call or message me to confirm delivery and payment.`);
+});
+
+// Floating "Ask Padmaja" concierge popover
+const conciergeToggleBtn = document.getElementById("conciergeToggleBtn");
+const conciergeCard = document.getElementById("conciergeCard");
+if (conciergeToggleBtn && conciergeCard) {
+  conciergeToggleBtn.addEventListener("click", () => {
+    const nextOpen = conciergeCard.hidden;
+    conciergeCard.hidden = !nextOpen;
+    conciergeToggleBtn.setAttribute("aria-expanded", String(nextOpen));
+  });
+  document.getElementById("conciergeWaBtn")?.addEventListener("click", () => {
+    conciergeCard.hidden = true;
+    conciergeToggleBtn.setAttribute("aria-expanded", "false");
+    openWhatsApp("Namaste Padmaja Saree Mandir! I would love a little guidance picking a saree.");
+  });
+  ["conciergeDrapeLink", "conciergeReqLink"].forEach((id) => {
+    document.getElementById(id)?.addEventListener("click", () => {
+      conciergeCard.hidden = true;
+      conciergeToggleBtn.setAttribute("aria-expanded", "false");
+    });
+  });
+}
+
+// Back to Top button
+const backToTopBtn = document.getElementById("backToTopBtn");
+if (backToTopBtn) {
+  window.addEventListener("scroll", () => {
+    backToTopBtn.hidden = window.scrollY < 500;
+  }, { passive: true });
+  backToTopBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+}
+
 document.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
     e.preventDefault();
@@ -2182,10 +2532,15 @@ document.addEventListener("keydown", (e) => {
     return;
   }
   if (e.key === "Escape") {
+    if (zoomModal && !zoomModal.hidden) return closeZoomModal();
     if (!cmdModal.hidden) closeCmdPalette();
     if (!authModal.hidden) closeAuthModal();
     if (!qvModal.hidden) closeQuickView();
     if (cartDrawer.classList.contains("open")) closeDrawer();
+    if (conciergeCard && !conciergeCard.hidden) {
+      conciergeCard.hidden = true;
+      conciergeToggleBtn?.setAttribute("aria-expanded", "false");
+    }
     if (window.PSMBusiness) {
       window.PSMBusiness.closeBizModal();
       window.PSMBusiness.closeAlertsDrawer();
@@ -2194,9 +2549,11 @@ document.addEventListener("keydown", (e) => {
 });
 
 document.getElementById("currentYear").textContent = new Date().getFullYear();
+applyTextSize(currentTextSize);
 pruneUnavailableCartAndWishlist();
 updateCurrencyUI();
 syncWeaveChips();
+syncColorChips();
 updateCounters();
 renderStorefront(false);
 initSilkReveal();

@@ -25,8 +25,9 @@ A 360° luxury Indian silk saree storefront and complete **Online Saree Business
 
 ## Features Included
 ### Customer Storefront
-- Editorial Hero, Trust Bar, Bento grid, watermark-free sample weave photos (`images/`), visual **Weave Filter Thumbnail Strip**, and Flat-Lay / Model Pose toggle (`PSM-KAN-001` swaps between real flat-lay & draped hero photos)
-- **Command Palette (`Ctrl+K` / `⌘K`)** — searches sarees (and customers/bills when Seller Studio is unlocked!)
+- Editorial Hero, **Shop by Occasion** visual cards, Trust Bar, Bento grid, 12 watermark-free sample images (`images/` — **10 sarees across 6 colours**), visual **Weave Filter Strip** & labeled **Colour Swatch Filter Bar** (`Crimson`, `Emerald`, `Peacock Blue`, `Haldi Gold`, `Rani Pink`, `Ivory`), Drape Weight filter, Active Filter Chips, and Folded Weave / Draped Preview toggle
+- Senior-friendly **A / A+ / A++ Text Size switcher**, WCAG AA crimson contrast on small labels, generous 46–52px touch targets, **Tap-to-Zoom 2× weave inspector** in Quick View, saree spec sheets (Colour, Weight, Zari, Length, Blouse), **Family Shortlist** WhatsApp share, calm **Ask Padmaja** floating concierge, `"How Ordering Works"` strip, `"Prefer Ordering by WhatsApp / Phone?"` checkout shortcut, and Back-to-Top button
+- **Command Palette (`Ctrl+K` / `⌘K`)** — searches sarees (and customers/bills when Owner Studio is unlocked via the footer **`Owner Studio Login`** link, demo PIN `1996`)
 - **INR / USD** live currency toggle, shareable `#saree-<id>` deep links, Wishlist, Slide-Out Bag, FAQ, and 30-Year Story
 - **Delivery & Finishing Options** — Home Studio Pickup, Local Express, Pan-India Insured Courier, International DHL/FedEx + Fall & Pico, Custom Blouse Stitching, and Heirloom Gift Box
 - **Simplified Dynamic UPI QR Payments** — locally generated exact-amount `upi://pay` QR code, Copy UPI ID, mobile `Open UPI App`, and UTR verification submission (plus Card / EMI 3-6-9-12 mo / Pay Link / WhatsApp; auto-switches to international notice in USD)

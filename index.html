@@ -55,10 +55,9 @@
       </a>
 
       <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#occasions">Occasions</a>
         <a href="#collections">Collections</a>
         <a href="#custom-request">Custom Request</a>
-        <a href="#heritage">30-Year Story</a>
-        <a href="#faq">FAQ</a>
         <a href="#video-drape">Video Drape</a>
         <a href="#track" data-open-track>Track Order</a>
       </nav>
@@ -66,12 +65,22 @@
       <div class="nav-actions">
         <button
           type="button"
-          class="btn btn-outline btn-xs cmd-trigger"
+          class="btn btn-outline btn-xs"
           id="openCmdPaletteBtn"
-          aria-label="Open quick search command palette"
-          title="Quick Search (Ctrl+K)"
+          aria-label="Search sarees"
+          title="Search sarees"
         >
-          Search <kbd>Ctrl K</kbd>
+          Search
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-outline btn-xs text-size-btn"
+          id="textSizeBtn"
+          aria-label="Increase text size for easier reading"
+          title="Adjust text size (A / A+ / A++)"
+        >
+          A
         </button>
 
         <button
@@ -87,29 +96,20 @@
           type="button"
           class="btn btn-outline btn-xs hide-mobile"
           id="openWishlistBtn"
-          aria-label="Open saved wishlist"
+          aria-label="Open family shortlist"
         >
-          Saved (<span id="wishlistCount">0</span>)
+          Shortlist (<span id="wishlistCount">0</span>)
         </button>
 
         <button
           type="button"
-          class="btn btn-outline btn-xs hide-mobile"
+          class="btn btn-primary btn-xs zari-shimmer hide-mobile"
           id="openCartBtn"
           aria-label="Open shopping bag"
           aria-controls="cartDrawer"
           aria-expanded="false"
         >
           Bag (<span id="cartCount">0</span>)
-        </button>
-
-        <button
-          type="button"
-          class="btn btn-primary btn-xs zari-shimmer"
-          id="toggleSellerBtn"
-          aria-pressed="false"
-        >
-          Seller Studio
         </button>
       </div>
     </div>
@@ -125,7 +125,7 @@
 
       <div class="container hero-grid">
         <div class="hero-content silk-reveal">
-          <span class="eyebrow-pill">01 / THREE DECADES OF HAND-PICKED CURATION</span>
+          <span class="eyebrow-pill">ESTD. 1996 &bull; HOME STUDIO IN HYDERABAD</span>
           <h1 class="hero-title">
             30 Years of Hand-Picked Indian Heritage.
             <em>Curated Personally by Padmaja.</em>
@@ -200,16 +200,62 @@
       </div>
     </section>
 
+    <!-- SHOP BY OCCASION (Gentle Visual Entry Cards for Families & Seniors) -->
+    <section class="section occasion-section" id="occasions">
+      <div class="container">
+        <div class="section-header silk-reveal">
+          <div>
+            <span class="section-kicker">SHOP WITH EASE</span>
+            <h2 class="section-title">Choose by Occasion</h2>
+          </div>
+          <p class="section-desc">
+            Tap any occasion below to view sarees selected specifically for that celebration.
+          </p>
+        </div>
+
+        <div class="occasion-grid silk-reveal" id="occasionCards">
+          <button type="button" class="occasion-card" data-occ-pick="Bridal">
+            <img src="images/kanchipuram-emerald.jpg" alt="" loading="lazy" />
+            <div>
+              <strong>Bridal Muhurtham</strong>
+              <span>Grand korvai Kanchipuram &amp; Banarasi silks</span>
+            </div>
+          </button>
+          <button type="button" class="occasion-card" data-occ-pick="Festive">
+            <img src="images/gadwal-haldi.jpg" alt="" loading="lazy" />
+            <div>
+              <strong>Festive &amp; Puja</strong>
+              <span>Bright auspicious hues &amp; temple borders</span>
+            </div>
+          </button>
+          <button type="button" class="occasion-card" data-occ-pick="Reception">
+            <img src="images/banarasi-peacock.jpg" alt="" loading="lazy" />
+            <div>
+              <strong>Evening Reception</strong>
+              <span>Luminous brocades &amp; graceful tissue weaves</span>
+            </div>
+          </button>
+          <button type="button" class="occasion-card" data-occ-pick="Heritage">
+            <img src="images/organza.jpg" alt="" loading="lazy" />
+            <div>
+              <strong>Heritage Gifting</strong>
+              <span>Timeless keepsakes for daughters &amp; loved ones</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
     <!-- CURATED COLLECTIONS (Bento Modular Grid + Live Search/Filter/Sort) -->
     <section class="section collections-section" id="collections">
       <div class="container">
         <div class="section-header silk-reveal">
           <div>
-            <span class="section-kicker">02 / THE HAND-PICKED EDIT</span>
+            <span class="section-kicker">HAND-PICKED ARCHIVE</span>
             <h2 class="section-title">Curated Single Masterpieces</h2>
           </div>
           <p class="section-desc">
-            Swap between <strong>Flat-Lay</strong> and <strong>Model Pose</strong> views, compare prices in INR or USD, check No-Cost EMI, or share any saree straight to family WhatsApp groups.
+            Browse by weave, <strong>colour</strong>, or weight. View folded silk or draped previews, zoom closer on the zari, or share your shortlist with family on WhatsApp.
           </p>
         </div>
 
@@ -245,15 +291,47 @@
           </button>
         </div>
 
+        <!-- Visual Color Swatch Filter Strip (accessible dots + clear text labels) -->
+        <div class="color-chip-bar silk-reveal" id="colorChipBar" role="group" aria-label="Filter sarees by colour">
+          <button type="button" class="color-chip active" data-color-chip="all" aria-pressed="true">
+            <span class="swatch-dot swatch-all" aria-hidden="true"></span>
+            <span>All Colours</span>
+          </button>
+          <button type="button" class="color-chip" data-color-chip="Crimson" aria-pressed="false">
+            <span class="swatch-dot" style="background:#7A1220;" aria-hidden="true"></span>
+            <span>Crimson</span>
+          </button>
+          <button type="button" class="color-chip" data-color-chip="Emerald" aria-pressed="false">
+            <span class="swatch-dot" style="background:#145A32;" aria-hidden="true"></span>
+            <span>Emerald</span>
+          </button>
+          <button type="button" class="color-chip" data-color-chip="Peacock Blue" aria-pressed="false">
+            <span class="swatch-dot" style="background:#154360;" aria-hidden="true"></span>
+            <span>Peacock</span>
+          </button>
+          <button type="button" class="color-chip" data-color-chip="Gold" aria-pressed="false">
+            <span class="swatch-dot" style="background:#B8860B;" aria-hidden="true"></span>
+            <span>Haldi Gold</span>
+          </button>
+          <button type="button" class="color-chip" data-color-chip="Pink" aria-pressed="false">
+            <span class="swatch-dot" style="background:#A91E5A;" aria-hidden="true"></span>
+            <span>Rani Pink</span>
+          </button>
+          <button type="button" class="color-chip" data-color-chip="Ivory" aria-pressed="false">
+            <span class="swatch-dot" style="background:#EFE6D5;" aria-hidden="true"></span>
+            <span>Ivory</span>
+          </button>
+        </div>
+
         <!-- Search, Filter & Sort Toolbar -->
         <div class="catalog-toolbar silk-reveal">
-          <div class="toolbar-row">
+          <div class="toolbar-row toolbar-row-extended">
             <div class="search-field">
               <label for="searchInput" class="sr-only">Search sarees</label>
               <input
                 type="search"
                 id="searchInput"
-                placeholder="Search by weave, name, SKU, or occasion..."
+                placeholder="Search by weave, colour, occasion, or name..."
                 autocomplete="off"
               />
             </div>
@@ -268,12 +346,29 @@
               <option value="Organza">Organza</option>
             </select>
 
+            <select id="colorFilter" aria-label="Filter by colour">
+              <option value="all">All Colours</option>
+              <option value="Crimson">Crimson &amp; Maroon</option>
+              <option value="Emerald">Emerald Green</option>
+              <option value="Peacock Blue">Peacock Blue</option>
+              <option value="Gold">Haldi Mustard Gold</option>
+              <option value="Pink">Rani Pink</option>
+              <option value="Ivory">Ivory &amp; Cream</option>
+            </select>
+
             <select id="occasionFilter" aria-label="Filter by occasion">
               <option value="all">All Occasions</option>
               <option value="Bridal">Bridal</option>
               <option value="Festive">Festive</option>
               <option value="Reception">Reception</option>
               <option value="Heritage">Heritage</option>
+            </select>
+
+            <select id="weightFilter" aria-label="Filter by drape weight">
+              <option value="all">All Weights</option>
+              <option value="Feather-Light">Feather-Light</option>
+              <option value="Medium Ceremonial">Medium Ceremonial</option>
+              <option value="Heavy Bridal">Heavy Bridal</option>
             </select>
 
             <select id="priceFilter" aria-label="Filter by price">
@@ -299,9 +394,11 @@
 
             <div class="toolbar-right">
               <span class="results-count" id="resultsCount">Showing 0 sarees</span>
-              <button type="button" class="text-link-sm" id="clearFiltersBtn">Reset Filters</button>
+              <button type="button" class="text-link-sm" id="clearFiltersBtn">Clear All Filters</button>
             </div>
           </div>
+
+          <div class="active-filter-chips" id="activeFilterChips" hidden></div>
         </div>
 
         <!-- Bento Editorial Product Grid (Dynamically rendered + synced with Seller Studio) -->
@@ -322,7 +419,7 @@
         </div>
 
         <div class="heritage-content silk-reveal" data-delay="120">
-          <span class="section-kicker">03 / THE HUMAN LEGACY</span>
+          <span class="section-kicker">OUR 30-YEAR STORY</span>
           <h2 class="section-title">From a Warm Home Studio to Families Across the Globe</h2>
           <p>
             For three decades, <strong>Padmaja Saree Mandir</strong> has grown without mass warehouses or loud discounts—built purely on generational trust. Mothers who chose their wedding silks with Padmaja now bring their daughters from across India, the US, the UK, and Australia.
@@ -354,7 +451,7 @@
       <div class="container">
         <div class="section-header silk-reveal">
           <div>
-            <span class="section-kicker">04 / GENERATIONAL PROOF</span>
+            <span class="section-kicker">PATRON STORIES</span>
             <h2 class="section-title">Words from Our Patrons</h2>
           </div>
         </div>
@@ -387,11 +484,40 @@
       </div>
     </section>
 
+    <!-- HOW ORDERING WORKS (Calm Reassurance for First-Time Online Patrons) -->
+    <section class="section how-section" id="how-it-works">
+      <div class="container">
+        <div class="section-header silk-reveal">
+          <div>
+            <span class="section-kicker">SIMPLE &amp; PERSONAL</span>
+            <h2 class="section-title">How Ordering Works</h2>
+          </div>
+        </div>
+        <div class="how-grid silk-reveal">
+          <div class="how-step">
+            <span class="how-num">1</span>
+            <h3>Choose or See on Video</h3>
+            <p>Browse by colour or weave, shortlist favourites with family, or ask Padmaja to drape them live in natural daylight.</p>
+          </div>
+          <div class="how-step">
+            <span class="how-num">2</span>
+            <h3>Finishing &amp; Confirmation</h3>
+            <p>Optionally add fall &amp; pico or blouse stitching. Pay easily by UPI QR, card, EMI — or complete your order by phone.</p>
+          </div>
+          <div class="how-step">
+            <span class="how-num">3</span>
+            <h3>Insured Doorstep Delivery</h3>
+            <p>Wrapped in unbleached muslin and dispatched with live photos and tracking across India and worldwide.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- INTERACTIVE ACCORDION FAQ -->
     <section class="section faq-section" id="faq">
       <div class="container faq-layout">
         <div class="silk-reveal">
-          <span class="section-kicker">05 / CLARITY &amp; ASSURANCE</span>
+          <span class="section-kicker">COMMON QUESTIONS</span>
           <h2 class="section-title">Frequently Asked Questions</h2>
           <p class="section-desc" style="margin-top: 0.75rem;">
             Everything local and international patrons ask before investing in a hand-picked silk heirloom.
@@ -447,7 +573,7 @@
       <div class="container">
         <div class="section-header silk-reveal">
           <div>
-            <span class="section-kicker">06 / BESPOKE SOURCING</span>
+            <span class="section-kicker">BESPOKE SOURCING</span>
             <h2 class="section-title">Request a Specific Saree or Trousseau</h2>
           </div>
           <p class="section-desc">
@@ -890,9 +1016,14 @@
       <div>
         <h3 class="footer-heading">Concierge</h3>
         <ul class="footer-links">
-          <li><span>WhatsApp: +91 98765 43210</span></li>
+          <li><span>WhatsApp / Call: +91 98765 43210</span></li>
           <li><span>Hours: 10:00 AM – 8:00 PM IST</span></li>
           <li><span>Shipping: Pan-India &amp; Worldwide</span></li>
+          <li>
+            <button type="button" class="text-link-sm footer-owner-btn" id="toggleSellerBtn" aria-pressed="false">
+              Owner Studio Login
+            </button>
+          </li>
         </ul>
       </div>
     </div>
@@ -930,7 +1061,7 @@
           <path d="M12 20.5s-7.5-4.7-9.2-9C1.6 8.3 3.8 5 7.2 5c2 0 3.5 1.1 4.8 2.6C13.3 6.1 14.8 5 16.8 5c3.4 0 5.6 3.3 4.4 6.5-1.7 4.3-9.2 9-9.2 9z" />
         </svg>
       </span>
-      <span>Saved (<span id="mobWishCount">0</span>)</span>
+      <span>Shortlist (<span id="mobWishCount">0</span>)</span>
     </button>
     <button type="button" class="mob-nav-item" id="mobBagBtn">
       <span class="mob-ico" aria-hidden="true">
@@ -1056,7 +1187,7 @@
         Bag (<span id="drawerBagTabCount">0</span>)
       </button>
       <button type="button" class="drawer-tab" id="tabWishlistBtn">
-        Saved (<span id="drawerWishTabCount">0</span>)
+        Shortlist (<span id="drawerWishTabCount">0</span>)
       </button>
     </div>
 
@@ -1079,9 +1210,14 @@
       </div>
     </div>
 
-    <!-- PANEL B: WISHLIST -->
+    <!-- PANEL B: FAMILY SHORTLIST (WISHLIST) -->
     <div class="drawer-panel" id="wishlistPanel" hidden>
       <div class="drawer-body" id="wishlistItemsContainer"></div>
+      <div class="drawer-footer">
+        <button type="button" class="btn btn-primary zari-shimmer full-width" id="shareShortlistWaBtn">
+          Share My Shortlist on WhatsApp →
+        </button>
+      </div>
     </div>
 
     <!-- PANEL C: MULTI-STEP DEMO CHECKOUT -->
@@ -1091,6 +1227,10 @@
           <button type="button" class="text-link-sm" id="backToBagBtn">← Back to Bag</button>
           <span class="demo-badge">Demo Checkout</span>
         </div>
+
+        <button type="button" class="btn btn-outline full-width" id="checkoutEasyWaBtn">
+          Prefer Ordering by WhatsApp / Phone?
+        </button>
 
         <h3 class="checkout-step-title">1. Delivery Details</h3>
         <input type="text" id="custName" placeholder="Full Name *" required />
@@ -1181,6 +1321,44 @@
       <button type="button" class="btn btn-outline full-width" id="markAlertsReadBtn">Mark All as Read</button>
     </div>
   </aside>
+
+  <!-- Full-Screen Close-Up Silk Zoom Inspector -->
+  <div class="modal-backdrop" id="zoomBackdrop" hidden></div>
+  <div class="modal-dialog zoom-dialog" id="zoomModal" role="dialog" aria-modal="true" aria-labelledby="zoomTitle" hidden>
+    <div class="biz-modal-head">
+      <h2 id="zoomTitle">Close-Up Weave View</h2>
+      <div class="biz-btn-row">
+        <button type="button" class="btn btn-outline btn-xs" id="zoomToggleBtn">Zoom 2×</button>
+        <button type="button" class="icon-close" id="closeZoomBtn" aria-label="Close zoom view">×</button>
+      </div>
+    </div>
+    <div class="zoom-stage" id="zoomStage">
+      <img id="zoomImg" alt="Close-up saree detail" />
+    </div>
+    <p class="muted-note" style="margin-top:0.65rem; text-align:center;">Tap Zoom 2× or scroll sideways/down to inspect border motifs and zari weave.</p>
+  </div>
+
+  <!-- Floating Calm "Ask Padmaja" Concierge Pill -->
+  <div class="concierge-widget" id="conciergeWidget">
+    <div class="concierge-card" id="conciergeCard" hidden>
+      <strong>Need help choosing?</strong>
+      <p>Speak directly with Padmaja — no pressure, warm guidance just like visiting our home studio.</p>
+      <div class="concierge-actions">
+        <a href="tel:+919876543210" class="btn btn-outline btn-sm full-width">Call Studio</a>
+        <button type="button" class="btn btn-primary btn-sm zari-shimmer full-width" id="conciergeWaBtn">Chat on WhatsApp</button>
+        <a href="#video-drape" class="btn btn-outline btn-sm full-width" id="conciergeDrapeLink">Book Live Video Drape</a>
+        <a href="#custom-request" class="text-link-sm" id="conciergeReqLink" style="text-align:center; margin-top:0.2rem;">Request a specific colour →</a>
+      </div>
+    </div>
+    <button type="button" class="concierge-fab" id="conciergeToggleBtn" aria-expanded="false" aria-controls="conciergeCard">
+      Ask Padmaja
+    </button>
+  </div>
+
+  <!-- Back to Top Button -->
+  <button type="button" class="back-to-top" id="backToTopBtn" aria-label="Scroll back to top" hidden>
+    ↑ Top
+  </button>
 
   <!-- Printable Document Sheet (Bill / Ledger Statement / Saree Tag) -->
   <div id="printSheet" class="print-sheet" hidden></div>
