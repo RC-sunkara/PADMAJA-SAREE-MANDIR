@@ -354,140 +354,15 @@ function initTrustCountUp() {
 
 const heroSection = document.getElementById("heroSection");
 const parallaxFrame = document.getElementById("parallaxFrame");
-const supportsFineHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-
-// ==========================================================================
-// SILKMORPHISM INTERACTION ENGINE (Desktop Fine Pointer Only)
-// Liquid zari specular sheen + weighted 3D drape tilt + magnetic silk CTAs
-// ==========================================================================
-function initSilkmorphism() {
-  if (prefersReducedMotion || !supportsFineHover) return;
-
-  const SILK_SELECTOR =
-    ".hero-frame, .saree-card, .bento-story-tile, .review-card, .kpi-card, .cta-banner, .weave-chip, .pose-option";
-  const TILT_SELECTOR = ".saree-card, .hero-frame";
-  const MAGNETIC_SELECTOR = ".magnetic-btn, .card-circle-btn";
-
-  // 1. Ambient trailing zari-ivory cursor halo
-  const cursorGlow = document.createElement("div");
-  cursorGlow.className = "silk-cursor-glow";
-  cursorGlow.setAttribute("aria-hidden", "true");
-  document.body.appendChild(cursorGlow);
-
-  let targetX = -500;
-  let targetY = -500;
-  let currentX = -500;
-  let currentY = -500;
-  let haloActive = false;
-  let rafId = null;
-
-  let activeSurface = null;
-  let activeTilt = null;
-  let activeMagnetic = null;
-
-  function renderGlowFrame() {
-    currentX += (targetX - currentX) * 0.14;
-    currentY += (targetY - currentY) * 0.14;
-    cursorGlow.style.transform = `translate3d(${(currentX - 210).toFixed(1)}px, ${(currentY - 210).toFixed(1)}px, 0)`;
-
-    const dist = Math.abs(targetX - currentX) + Math.abs(targetY - currentY);
-    if (dist > 0.6 && haloActive) {
-      rafId = requestAnimationFrame(renderGlowFrame);
-    } else {
-      rafId = null;
-    }
-  }
-
-  function resetSurface(el) {
-    if (!el) return;
-    el.style.setProperty("--silk-opacity", "0");
-  }
-
-  function resetTilt(el) {
-    if (!el) return;
-    el.style.transform = "";
-  }
-
-  function resetMagnetic(el) {
-    if (!el) return;
-    el.style.transform = "";
-  }
-
-  document.addEventListener("pointermove", (e) => {
-    if (e.pointerType && e.pointerType !== "mouse") return;
-
-    targetX = e.clientX;
-    targetY = e.clientY;
-    if (!haloActive) {
-      haloActive = true;
-      currentX = targetX;
-      currentY = targetY;
-      cursorGlow.classList.add("active");
-    }
-    if (!rafId) rafId = requestAnimationFrame(renderGlowFrame);
-
-    // Cursor-tracked radial silk sheen
-    const surface = e.target.closest ? e.target.closest(SILK_SELECTOR) : null;
-    if (activeSurface && activeSurface !== surface) resetSurface(activeSurface);
-    activeSurface = surface;
-    if (surface) {
-      surface.classList.add("silk-surface");
-      const rect = surface.getBoundingClientRect();
-      const px = e.clientX - rect.left;
-      const py = e.clientY - rect.top;
-      surface.style.setProperty("--silk-x", `${px.toFixed(1)}px`);
-      surface.style.setProperty("--silk-y", `${py.toFixed(1)}px`);
-      surface.style.setProperty("--silk-opacity", "1");
-    }
-
-    // Weighted micro 3D drape tilt on hero frame & product cards
-    const tiltEl = e.target.closest ? e.target.closest(TILT_SELECTOR) : null;
-    if (activeTilt && activeTilt !== tiltEl) resetTilt(activeTilt);
-    activeTilt = tiltEl;
-    if (tiltEl) {
-      const rect = tiltEl.getBoundingClientRect();
-      const nx = (e.clientX - rect.left) / rect.width - 0.5;
-      const ny = (e.clientY - rect.top) / rect.height - 0.5;
-      const maxDeg = tiltEl === parallaxFrame ? 2.8 : 2.2;
-      const liftY = tiltEl === parallaxFrame ? -4 : -6;
-      const shiftX = tiltEl === parallaxFrame ? nx * -8 : nx * 2;
-      tiltEl.style.transform = `perspective(1100px) translate3d(${shiftX.toFixed(1)}px, ${liftY}px, 0) rotateX(${(-ny * maxDeg * 2).toFixed(2)}deg) rotateY(${(nx * maxDeg * 2).toFixed(2)}deg)`;
-    } else if (heroSection && parallaxFrame) {
-      // Gentle courtyard hero parallax when hovering around the hero text
-      const overHero = e.target.closest ? e.target.closest("#heroSection") : null;
-      if (overHero) {
-        const rect = heroSection.getBoundingClientRect();
-        const x = (e.clientX - rect.left) / rect.width - 0.5;
-        const y = (e.clientY - rect.top) / rect.height - 0.5;
-        parallaxFrame.style.transform = `perspective(1100px) translate3d(${(x * -10).toFixed(1)}px, ${(y * -8).toFixed(1)}px, 0) rotateX(${(-y * 1.4).toFixed(2)}deg) rotateY(${(x * 1.4).toFixed(2)}deg)`;
-      } else {
-        parallaxFrame.style.transform = "";
-      }
-    }
-
-    // Subtle magnetic pull on hero CTAs and floating card icons
-    const magEl = e.target.closest ? e.target.closest(MAGNETIC_SELECTOR) : null;
-    if (activeMagnetic && activeMagnetic !== magEl) resetMagnetic(activeMagnetic);
-    activeMagnetic = magEl;
-    if (magEl) {
-      const rect = magEl.getBoundingClientRect();
-      const mx = (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
-      const my = (e.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
-      const pull = magEl.classList.contains("card-circle-btn") ? 3.5 : 5;
-      magEl.style.transform = `translate3d(${(mx * pull).toFixed(1)}px, ${(my * pull).toFixed(1)}px, 0)`;
-    }
+if (!prefersReducedMotion && heroSection && parallaxFrame && window.matchMedia("(hover: hover)").matches) {
+  heroSection.addEventListener("mousemove", (e) => {
+    const rect = heroSection.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    parallaxFrame.style.transform = `translate3d(${x * -12}px, ${y * -10}px, 0)`;
   });
-
-  document.addEventListener("pointerleave", () => {
-    haloActive = false;
-    cursorGlow.classList.remove("active");
-    resetSurface(activeSurface);
-    resetTilt(activeTilt);
-    resetMagnetic(activeMagnetic);
-    if (parallaxFrame) parallaxFrame.style.transform = "";
-    activeSurface = null;
-    activeTilt = null;
-    activeMagnetic = null;
+  heroSection.addEventListener("mouseleave", () => {
+    parallaxFrame.style.transform = "translate3d(0, 0, 0)";
   });
 }
 
@@ -2181,7 +2056,6 @@ updateCounters();
 renderStorefront(false);
 initSilkReveal();
 initTrustCountUp();
-initSilkmorphism();
 
 // Open Quick View if loaded via a shared #saree-<id> deep link
 if (window.location.hash.startsWith("#saree-")) {
